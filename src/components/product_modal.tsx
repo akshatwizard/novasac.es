@@ -18,12 +18,19 @@ interface ProductInfo {
 
 interface ProductModalsProps {
     product: ProductInfo
+    /** Cantidad del control deslizante (la gestiona la página para que la barra fija muestre el total). */
+    qty: number
+    onQtyChange: (qty: number) => void
+    /** Precio por bolsa en EUR, o null si el precio es bajo consulta. */
+    unitPrice: number | null
 }
 
-export default function ProductModals({ product }: ProductModalsProps) {
+const formatEUR = (n: number) =>
+    new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR', minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n)
+
+export default function ProductModals({ product, qty, onQtyChange, unitPrice }: ProductModalsProps) {
     const [modal, setModal] = useState<'buy' | 'enquire' | null>(null)
-    // Cantidad elegida en la página del producto; Comprar ahora se abre con ella.
-    const [qty, setQty] = useState(1)
+    const total = unitPrice !== null ? Math.round(unitPrice * qty * 100) / 100 : null
 
     const openModal = (type: 'buy' | 'enquire') => setModal(type)
     const closeModal = () => setModal(null)
@@ -32,7 +39,24 @@ export default function ProductModals({ product }: ProductModalsProps) {
         <>
             <div className="space-y-2">
                 <p className="text-[11px] font-semibold tracking-[0.16em] uppercase text-stone-400">Cantidad</p>
-                <QuantitySlider value={qty} onChange={setQty} className="max-w-md" />
+                <QuantitySlider value={qty} onChange={onQtyChange} className="max-w-md" />
+                {/* Valor del pedido para la cantidad elegida */}
+                <div className="flex max-w-md flex-wrap items-baseline justify-between gap-x-3 gap-y-1 rounded-xl border border-primary-100 bg-primary-50/60 px-4 py-3">
+                    <span className="text-sm text-stone-600">
+                        Valor del pedido
+                        {unitPrice !== null && (
+                            <span className="text-stone-400"> · {qty.toLocaleString('es-ES')} × {formatEUR(unitPrice)}</span>
+                        )}
+                    </span>
+                    {total !== null ? (
+                        <span className="text-xl font-bold text-stone-900">{formatEUR(total)}</span>
+                    ) : (
+                        <span className="text-sm font-semibold text-stone-500">Precio bajo consulta</span>
+                    )}
+                </div>
+                {total !== null && (
+                    <p className="text-[11px] text-stone-400">Estimación · nuestro equipo confirma el precio final antes de procesar el pedido.</p>
+                )}
             </div>
 
             <div className="flex flex-col sm:flex-row gap-3 pt-2">

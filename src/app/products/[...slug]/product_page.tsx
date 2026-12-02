@@ -82,20 +82,31 @@ export default function ProductDetailClient({ slug, initialData }: Props) {
     };
   }, [mainApi, onSelect]);
 
-  // Precio fijo: cuando la fila del precio sale de la pantalla, una barra con el título y el
-  // precio queda arriba (bajo el menú en escritorio) hasta que vuelve a verse.
+  // Precio fijo: cuando la fila del precio queda por detrás del menú, una barra con el título,
+  // el precio por bolsa y el total del pedido se queda justo debajo del menú fijo (arriba del todo
+  // en móviles). Se comprueba en cada desplazamiento y cambio de tamaño.
   const priceRef = useRef<HTMLDivElement>(null);
   const [showStickyPrice, setShowStickyPrice] = useState(false);
   useEffect(() => {
-    const el = priceRef.current;
-    if (!el) return;
-    const observer = new IntersectionObserver(
-      ([entry]) => setShowStickyPrice(!entry.isIntersecting && entry.boundingClientRect.top < 0),
-      { rootMargin: "-56px 0px 0px 0px" },
-    );
-    observer.observe(el);
-    return () => observer.disconnect();
+    const update = () => {
+      const el = priceRef.current;
+      if (!el) return;
+      const menuBottom = window.innerWidth >= 1150 ? 48 : 0; // menú de escritorio: h-12, fijo
+      setShowStickyPrice(el.getBoundingClientRect().bottom < menuBottom);
+    };
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    return () => {
+      window.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
+    };
   }, []);
+  const unitPrice = p.mrp != null && Number.isFinite(Number(p.mrp)) ? Number(p.mrp) : null;
+
+  // Cantidad del control deslizante de la página; calcula el total y se usa en Comprar ahora.
+  const [qty, setQty] = useState(1);
+  const total = unitPrice !== null ? Math.round(unitPrice * qty * 100) / 100 : null;
 
   const breadcrumb = [
     { label: "Inicio", href: "/" },
@@ -112,14 +123,23 @@ export default function ProductDetailClient({ slug, initialData }: Props) {
       <div
         aria-hidden={!showStickyPrice}
         className={`fixed inset-x-0 top-0 min-[1150px]:top-12 z-30 border-b border-stone-200 bg-white/95 shadow-sm backdrop-blur-md transition-transform duration-300 ${showStickyPrice ? "translate-y-0" : "-translate-y-[calc(100%+3rem)]"}`}
+        style={{ visibility: showStickyPrice ? "visible" : "hidden", transition: "transform 300ms, visibility 300ms" }}
       >
         <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-2.5 sm:px-8">
           <div className="relative size-10 shrink-0 overflow-hidden rounded-lg border border-stone-100 bg-white">
             <Image src={thumbImages[0] ?? "/images/no-image.svg"} alt="" fill sizes="40px" className="object-contain" />
           </div>
           <p className="min-w-0 flex-1 truncate text-sm font-medium text-stone-700">{p.title}</p>
-          {p.mrp != null ? (
-            <span className="shrink-0 text-lg font-bold text-primary-500 sm:text-xl">{formatEUR(p.mrp)}</span>
+          {unitPrice !== null && total !== null ? (
+            <div className="shrink-0 text-right leading-tight sm:flex sm:items-center sm:gap-5">
+              <p className="text-xs text-stone-500 sm:text-sm">
+                <span className="font-semibold text-stone-900">{formatEUR(unitPrice)}</span> / bolsa
+              </p>
+              <p className="text-sm sm:rounded-lg sm:bg-primary-50 sm:px-3 sm:py-1.5">
+                <span className="text-stone-500">{qty.toLocaleString("es-ES")} {qty === 1 ? "bolsa" : "bolsas"}: </span>
+                <span className="text-base font-bold text-primary-600 sm:text-lg">{formatEUR(total)}</span>
+              </p>
+            </div>
           ) : (
             <span className="shrink-0 text-sm font-semibold text-stone-500">Precio bajo consulta</span>
           )}
@@ -370,6 +390,9 @@ export default function ProductDetailClient({ slug, initialData }: Props) {
             )}
           </div>
           <ProductModals
+            qty={qty}
+            onQtyChange={setQty}
+            unitPrice={unitPrice}
             product={{
               id: p.id,
               title: p.title,
