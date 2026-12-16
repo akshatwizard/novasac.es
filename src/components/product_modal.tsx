@@ -1,12 +1,10 @@
 'use client'
 
-import { MAX_QTY, MIN_QTY, nextQty, prevQty } from '@/lib/quantity'
 import { useEffect, useRef, useState } from 'react'
-import { ShoppingCart, MailCheck, X, Minus, Plus, Package, Loader2 } from 'lucide-react'
+import { MailCheck, X, Package, Loader2 } from 'lucide-react'
 import { useMutation } from '@tanstack/react-query';
 import axios, { AxiosError } from 'axios';
 import toast from 'react-hot-toast';
-import QuantitySlider from './quantity_slider'
 
 interface ProductInfo {
     id: number;
@@ -16,72 +14,24 @@ interface ProductInfo {
     attributes?: { label: string; value: string }[]
 }
 
-interface ProductModalsProps {
-    product: ProductInfo
-    /** Cantidad del control deslizante (la gestiona la página para que la barra fija muestre el total). */
-    qty: number
-    onQtyChange: (qty: number) => void
-    /** Precio por bolsa en EUR, o null si el precio es bajo consulta. */
-    unitPrice: number | null
-}
-
-const formatEUR = (n: number) =>
-    new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR', minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n)
-
-export default function ProductModals({ product, qty, onQtyChange, unitPrice }: ProductModalsProps) {
-    const [modal, setModal] = useState<'buy' | 'enquire' | null>(null)
-    const total = unitPrice !== null ? Math.round(unitPrice * qty * 100) / 100 : null
-
-    const openModal = (type: 'buy' | 'enquire') => setModal(type)
-    const closeModal = () => setModal(null)
+/** "Solicitar información" button on the product page and its enquiry form. */
+export default function ProductEnquiry({ product }: { product: ProductInfo }) {
+    const [open, setOpen] = useState(false)
 
     return (
         <>
-            <div className="space-y-2">
-                <p className="text-[11px] font-semibold tracking-[0.16em] uppercase text-stone-400">Cantidad</p>
-                <QuantitySlider value={qty} onChange={onQtyChange} className="max-w-md" />
-                {/* Valor del pedido para la cantidad elegida */}
-                <div className="flex max-w-md flex-wrap items-baseline justify-between gap-x-3 gap-y-1 rounded-xl border border-primary-100 bg-primary-50/60 px-4 py-3">
-                    <span className="text-sm text-stone-600">
-                        Valor del pedido
-                        {unitPrice !== null && (
-                            <span className="text-stone-400"> · {qty.toLocaleString('es-ES')} × {formatEUR(unitPrice)}</span>
-                        )}
-                    </span>
-                    {total !== null ? (
-                        <span className="text-xl font-bold text-stone-900">{formatEUR(total)}</span>
-                    ) : (
-                        <span className="text-sm font-semibold text-stone-500">Precio bajo consulta</span>
-                    )}
-                </div>
-                {total !== null && (
-                    <p className="text-[11px] text-stone-400">Estimación · nuestro equipo confirma el precio final antes de procesar el pedido.</p>
-                )}
-            </div>
-
-            <div className="flex flex-col sm:flex-row gap-3 pt-2">
+            <div className="pt-2">
                 <button
-                    onClick={() => openModal('buy')}
-                    className="flex-1 inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-stone-900 text-stone-50 text-sm font-medium hover:bg-stone-800 active:scale-[0.98] transition-all"
-                >
-                    <ShoppingCart size={18} />
-                    Comprar ahora
-                </button>
-                <button
-                    onClick={() => openModal('enquire')}
-                    className="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl border-2 border-stone-200 text-stone-700 text-sm font-medium hover:border-stone-400 active:scale-[0.98] transition-all"
+                    type="button"
+                    onClick={() => setOpen(true)}
+                    className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-xl bg-stone-900 text-stone-50 text-sm font-medium hover:bg-stone-800 active:scale-[0.98] transition-all cursor-pointer"
                 >
                     <MailCheck size={18} />
                     Solicitar información
                 </button>
             </div>
 
-            {modal === 'buy' && (
-                <BuyNowModal product={product} initialQty={qty} onClose={closeModal} />
-            )}
-            {modal === 'enquire' && (
-                <EnquireModal product={product} onClose={closeModal} />
-            )}
+            {open && <EnquireModal product={product} onClose={() => setOpen(false)} />}
         </>
     )
 }
@@ -206,191 +156,6 @@ export function getApiError(err: unknown): string {
     }
     if (err instanceof Error) return err.message
     return 'Algo ha salido mal.'
-}
-
-// Buy Now Modal
-export function BuyNowModal({ product, onClose, initialQty = 1 }: { product: ProductInfo; onClose: () => void; initialQty?: number }) {
-    const [submitted, setSubmitted] = useState(false)
-    const [qty, setQty] = useState(initialQty)
-    const [form, setForm] = useState({ name: '', email: '', contact: '', note: '' })
-    const [errors, setErrors] = useState<Record<string, string>>({})
-
-    const set = (key: string) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-        setForm(f => ({ ...f, [key]: e.target.value }))
-        if (errors[key]) setErrors(prev => { const n = { ...prev }; delete n[key]; return n })
-    }
-
-    const validate = () => {
-        const errs: Record<string, string> = {}
-        if (!form.name.trim()) errs.name = 'Campo obligatorio'
-        if (!form.email.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) errs.email = 'Introduce un correo electrónico válido'
-        if (!form.contact.trim()) errs.contact = 'Campo obligatorio'
-        setErrors(errs)
-        return Object.keys(errs).length === 0
-    }
-
-    const { mutate, isPending, isError, error, reset } = useMutation({
-        mutationFn: async () => {
-            return (
-                await axios.post("https://admin.novasac.es/api/product/buy-now", { product_id: product.id, qty: qty, ...form })
-            )
-        },
-        onSuccess(val) {
-            toast.success(val.data?.message ?? '¡Solicitud de pedido enviada!')
-            setSubmitted(true)
-        },
-        onError(err) {
-            toast.error(getApiError(err))
-        },
-    })
-
-    const handleSubmit = () => {
-        if (!validate()) return
-        reset()
-        mutate()
-    }
-
-    return (
-        <ModalOverlay onClose={onClose}>
-            <div
-                className="w-full max-w-lg overflow-hidden rounded-2xl bg-white shadow-2xl animate-in fade-in slide-in-from-bottom-4 duration-300"
-                data-lenis-prevent
-            >
-                {/* Header */}
-                <div className="flex items-start justify-between px-7 pt-7">
-                    <div>
-                        <span className="inline-block rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-amber-700">
-                            Realizar pedido
-                        </span>
-                        <h2 className="mt-2.5 font-serif text-2xl text-stone-900">Completa tu compra</h2>
-                    </div>
-                    <button
-                        onClick={onClose}
-                        disabled={isPending}
-                        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-stone-200 bg-stone-50 text-stone-400 transition-colors hover:bg-stone-100 hover:text-stone-700 disabled:pointer-events-none disabled:opacity-40"
-                    >
-                        <X size={16} />
-                    </button>
-                </div>
-
-                {submitted ? (
-                    <SuccessScreen
-                        icon={<ShoppingCart size={28} className="text-amber-700" />}
-                        title="¡Solicitud de pedido enviada!"
-                        subtitle="Nuestro equipo se pondrá en contacto contigo en un plazo de 24 horas para confirmar tu pedido y gestionar el pago."
-                        accentClass="bg-amber-50"
-                        onClose={onClose}
-                    />
-                ) : (
-                    <div className="max-h-[72vh] overflow-y-auto">
-                        <ProductStrip product={product} />
-
-                        <div className="flex flex-col gap-4 px-7 py-6">
-
-                            {isError && <ErrorBanner message={getApiError(error)} />}
-
-                            <SectionDivider label="Tus datos" />
-
-                            <div className="grid grid-cols-2 gap-4">
-                                <Field label="Nombre completo" required>
-                                    <input
-                                        className={inputCls + (errors.name ? ' border-red-300! ring-red-100!!' : '')}
-                                        placeholder="María García"
-                                        value={form.name}
-                                        onChange={set('name')}
-                                        disabled={isPending}
-                                    />
-                                    {errors.name && <span className="text-[11px] text-red-500">{errors.name}</span>}
-                                </Field>
-                                <Field label="Teléfono de contacto" required>
-                                    <input
-                                        className={inputCls + (errors.contact ? ' border-red-300! ring-red-100!' : '')}
-                                        placeholder="+34 600 123 456"
-                                        type="tel"
-                                        value={form.contact}
-                                        onChange={set('contact')}
-                                        disabled={isPending}
-                                    />
-                                    {errors.contact && <span className="text-[11px] text-red-500">{errors.contact}</span>}
-                                </Field>
-                            </div>
-
-                            <Field label="Correo electrónico" required>
-                                <input
-                                    className={inputCls + (errors.email ? ' border-red-300! ring-red-100!' : '')}
-                                    placeholder="maria@ejemplo.com"
-                                    type="email"
-                                    value={form.email}
-                                    onChange={set('email')}
-                                    disabled={isPending}
-                                />
-                                {errors.email && <span className="text-[11px] text-red-500">{errors.email}</span>}
-                            </Field>
-
-                            <SectionDivider label="Detalles del pedido" />
-
-                            <Field label="Cantidad">
-                                <div className="flex items-center">
-                                    <button
-                                        onClick={() => setQty(q => prevQty(q))}
-                                        disabled={isPending || qty <= MIN_QTY}
-                                        type="button"
-                                        className="flex h-10 w-10 items-center justify-center rounded-l-xl border border-r-0 border-stone-200 bg-stone-50 text-stone-600 transition-colors hover:bg-stone-100 disabled:cursor-not-allowed disabled:opacity-40"
-                                    >
-                                        <Minus size={14} />
-                                    </button>
-                                    <div className="flex h-10 w-16 select-none items-center justify-center border-y border-stone-200 bg-stone-50 text-sm font-medium text-stone-800">
-                                        {qty}
-                                    </div>
-                                    <button
-                                        onClick={() => setQty(q => nextQty(q))}
-                                        disabled={isPending || qty >= MAX_QTY}
-                                        type="button"
-                                        className="flex h-10 w-10 items-center justify-center rounded-r-xl border border-l-0 border-stone-200 bg-stone-50 text-stone-600 transition-colors hover:bg-stone-100 disabled:cursor-not-allowed disabled:opacity-40"
-                                    >
-                                        <Plus size={14} />
-                                    </button>
-                                </div>
-                            </Field>
-
-                            <Field label="Nota adicional (opcional)">
-                                <textarea
-                                    className={inputCls + ' resize-none'}
-                                    rows={3}
-                                    placeholder="Personalización, impresión de logotipo, requisitos de entrega…"
-                                    value={form.note}
-                                    onChange={set('note')}
-                                    disabled={isPending}
-                                />
-                            </Field>
-
-                            <button
-                                onClick={handleSubmit}
-                                disabled={isPending}
-                                className="mt-1 flex w-full items-center justify-center gap-2 rounded-xl bg-stone-900 py-3.5 text-sm font-medium text-stone-50 transition-all hover:bg-stone-800 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 disabled:active:scale-100"
-                            >
-                                {isPending ? (
-                                    <>
-                                        <Loader2 size={16} className="animate-spin" />
-                                        Enviando…
-                                    </>
-                                ) : (
-                                    <>
-                                        <ShoppingCart size={16} />
-                                        Enviar solicitud de pedido
-                                    </>
-                                )}
-                            </button>
-
-                            <p className="text-center text-[11px] leading-relaxed text-stone-300">
-                                🔒 Tus datos están seguros con nosotros. Te confirmaremos en un plazo de 24 horas.
-                            </p>
-                        </div>
-                    </div>
-                )}
-            </div>
-        </ModalOverlay>
-    )
 }
 
 // Enquire Now Modal

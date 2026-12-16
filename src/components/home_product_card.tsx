@@ -2,19 +2,13 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { ShoppingCart, Zap } from "lucide-react";
 import { ProductData } from "@/types/home_product.types";
-import { addToCart } from "@/lib/cart_store";
-import { useQuery } from "@tanstack/react-query";
-import { fetchProductDetail, productKeys } from "@/hooks/fetch_product";
 
 type Props = {
     product: ProductData;
-    /** Opens the order request form for this product (quantity 1, changeable in the form). */
-    onBuyNow: (product: ProductData, qty: number) => void;
     /** Image beside the text instead of on top — used for the featured card in the categories grid. */
     horizontal?: boolean;
-    /** Smaller card for the homepage Popular Products strip (shorter image, no SKU, smaller buttons). */
+    /** Smaller card for the homepage Popular Products strip (shorter image, no SKU). */
     compact?: boolean;
 };
 
@@ -23,55 +17,9 @@ export const productHref = (product: ProductData) =>
 
 export const productImage = (product: ProductData) => product.image ?? "/images/no-image.svg";
 
-/** One cart line per product variant (the variant is the attribute value in its URL). */
-export const productCartId = (product: ProductData) =>
-    `product-${product.id}-${product.attribute_value ?? product.attribute_value_slug ?? "default"}`;
-
-/** Prices can arrive as numbers or strings ("0.22"); anything not a positive number counts as no price. */
-const toPrice = (value: unknown): number | null => {
-    const n = typeof value === "string" ? parseFloat(value) : typeof value === "number" ? value : NaN;
-    return Number.isFinite(n) && n > 0 ? n : null;
-};
-
-const formatEUR = (n: number) =>
-    new Intl.NumberFormat("es-ES", {
-        style: "currency",
-        currency: "EUR",
-        minimumFractionDigits: 2,
-        maximumFractionDigits: 2,
-    }).format(n);
-
-/**
- * Popular-products card in the same style as the catalog listing card, plus Add to Cart and
- * Buy Now. The price is the product's EUR price, or "Precio bajo consulta" when none is set.
- */
-export default function HomeProductCard({ product, onBuyNow, horizontal, compact }: Props) {
+/** Popular-products card in the same style as the catalog listing card: image, title and SKU, linking to the product. */
+export default function HomeProductCard({ product, horizontal, compact }: Props) {
     const href = productHref(product);
-    // The homepage list endpoint returns no prices, so when the list has none the card reads the
-    // product's details (the same request and cache as the product page) and shows that price.
-    const listPrice = toPrice(product.mrp) ?? toPrice(product.offer_rate);
-    const variant = product.attribute_value ?? product.attribute_value_slug;
-    const detailSlug = variant ? [product.slug, variant] : [product.slug];
-    const { data: detail, isLoading: priceLoading } = useQuery({
-        queryKey: productKeys.detail(detailSlug),
-        queryFn: () => fetchProductDetail(detailSlug),
-        enabled: listPrice === null,
-        staleTime: 10 * 60 * 1000,
-    });
-    const details = detail?.data?.product_details;
-    const price = listPrice ?? toPrice(details?.mrp) ?? toPrice(details?.offer_rate);
-
-    const handleAddToCart = () =>
-        addToCart(
-            {
-                productId: productCartId(product),
-                title: product.title,
-                size: "",
-                image: productImage(product),
-                sku: product.sku ?? undefined,
-            },
-            1,
-        );
 
     return (
         <div className={`group relative flex ${horizontal ? "flex-row" : "flex-col"} rounded-2xl border border-black/10 bg-white shadow-sm transition-all duration-300 hover:shadow-xl hover:-translate-y-1 hover:border-primary-300 overflow-hidden`}>
@@ -107,36 +55,6 @@ export default function HomeProductCard({ product, onBuyNow, horizontal, compact
                     </p>
                 )}
 
-                <div className="flex-1" />
-
-                {/* Price */}
-                {price === null && priceLoading ? (
-                    <span className="h-6 w-20 animate-pulse rounded bg-zinc-100" aria-hidden="true" />
-                ) : price !== null ? (
-                    <span className={`${compact ? "text-base" : "text-lg"} font-bold text-zinc-900`}>{formatEUR(price)}</span>
-                ) : (
-                    <span className="text-sm font-semibold text-zinc-500">Precio bajo consulta</span>
-                )}
-
-                {/* Actions */}
-                <div className={`grid ${compact ? "gap-1.5 [&>button]:py-1.5 [&>button]:text-[11px]" : "gap-2 pt-1"} ${horizontal ? "grid-cols-1 sm:grid-cols-2" : "grid-cols-1 xl:grid-cols-2"}`}>
-                    <button
-                        type="button"
-                        onClick={handleAddToCart}
-                        className="inline-flex items-center justify-center gap-1.5 rounded-full bg-primary-500 px-3 py-2 text-xs font-semibold text-white transition-all hover:bg-primary-600 active:scale-[0.98] cursor-pointer"
-                    >
-                        <ShoppingCart className="h-3.5 w-3.5" />
-                        Añadir al carrito
-                    </button>
-                    <button
-                        type="button"
-                        onClick={() => onBuyNow(product, 1)}
-                        className="inline-flex items-center justify-center gap-1.5 rounded-full bg-zinc-900 px-3 py-2 text-xs font-semibold text-white transition-all hover:bg-zinc-800 active:scale-[0.98] cursor-pointer"
-                    >
-                        <Zap className="h-3.5 w-3.5" />
-                        Comprar ahora
-                    </button>
-                </div>
             </div>
         </div>
     );

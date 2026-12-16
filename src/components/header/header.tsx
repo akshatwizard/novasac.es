@@ -2,7 +2,7 @@
 import Image from 'next/image'
 import Link from 'next/link'
 import SearchBar from './search'
-import { BadgeCheck, Building2, ChevronRight, LogOut, Phone, Recycle, Search, ShoppingBag, ShoppingCart, TextAlignJustify, User } from 'lucide-react'
+import { BadgeCheck, Building2, ChevronRight, LogOut, Phone, Recycle, Search, TextAlignJustify, User } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react';
 import { useAuth } from '@/context/auth_context';
 import LoginModal from '../login_modal';
@@ -13,7 +13,6 @@ import { useDebounce } from '@/hooks/useDebounce';
 import { useSearchSuggestions } from '@/hooks/search';
 import MobileSearch from '../mobile_search';
 import { AnimatePresence, Variants, motion } from 'motion/react';
-import { cartCount, openCart, useCart } from '@/lib/cart_store';
 
 // Opens a WhatsApp chat with Novasac (+34 628 188 044): the app on phones, WhatsApp Web on desktop.
 const WHATSAPP_URL = `https://wa.me/34628188044?text=${encodeURIComponent('Hola Novasac, me gustaría recibir información.')}`;
@@ -62,7 +61,6 @@ export default function Header() {
     const [openLoginModal, setOpenLoginModal] = useState<boolean>(false);
     const [steps, setSteps] = useState<"login" | "otp">("login");
     const { isAuthenticated, user, logout } = useAuth()
-    const cartUnits = cartCount(useCart().items)
     const router = useRouter()
     const [openMenu, setOpenMenu] = useState<boolean>(false);
     const [query, setQuery] = useState<string>("")
@@ -169,16 +167,6 @@ export default function Header() {
                             />
                         </a>
 
-                        <button name='Shopping cart' onClick={openCart} className="relative hidden md:flex items-center justify-center w-10 h-10 rounded-sm transition-colors duration-300 ease-in-out hover:bg-primary-400 cursor-pointer">
-                            <ShoppingCart className="text-white" size={28} strokeWidth={1} fill='white' />
-                            {cartUnits > 0 && (
-                                <span aria-hidden="true" className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-white px-1 text-[11px] font-bold leading-none text-primary-600 shadow">
-                                    {cartUnits > 99 ? '99+' : cartUnits}
-                                </span>
-                            )}
-                            <span className='sr-only'>Carrito de compra{cartUnits > 0 ? `, ${cartUnits} ${cartUnits === 1 ? 'unidad' : 'unidades'}` : ''}</span>
-                        </button>
-
                         <button name='Options' className="hidden md:flex items-center justify-center w-10 h-10 rounded-sm transition-colors duration-300 ease-in-out hover:bg-primary-400 cursor-pointer"
                             onClick={() => setShowOptions(!showOptions)}
                         >
@@ -224,30 +212,6 @@ export default function Header() {
                                         >
                                             <User size={16} />
                                             <span>{isAuthenticated && user ? user.name : "Iniciar sesión"}</span>
-                                            <ChevronRight
-                                                size={14}
-                                                className="ml-auto text-gray-400 group-hover:translate-x-0.5 transition-transform"
-                                            />
-                                        </motion.button>
-
-                                        <motion.button
-                                            variants={itemVariants}
-                                            className="cursor-pointer group flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-100 transition-colors duration-150"
-                                        >
-                                            <ShoppingBag size={16} />
-                                            <span>Pedidos</span>
-                                            <ChevronRight
-                                                size={14}
-                                                className="ml-auto text-gray-400 group-hover:translate-x-0.5 transition-transform"
-                                            />
-                                        </motion.button>
-
-                                        <motion.button
-                                            variants={itemVariants}
-                                            className="cursor-pointer group flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-100 transition-colors duration-150"
-                                        >
-                                            <ShoppingCart size={16} />
-                                            <span>Carrito</span>
                                             <ChevronRight
                                                 size={14}
                                                 className="ml-auto text-gray-400 group-hover:translate-x-0.5 transition-transform"

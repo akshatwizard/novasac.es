@@ -1,18 +1,16 @@
 'use client';
-import { Heart, Home, ShoppingCart, User } from "lucide-react";
+import { Heart, Home, User } from "lucide-react";
 import Link from "next/link";
 import { motion, useMotionValueEvent, useScroll } from 'motion/react'
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/auth_context";
 import { Dispatch, SetStateAction, useState } from "react";
-import { cartCount, openCart, useCart } from "@/lib/cart_store";
 type Props = {
     openLoginModal: Dispatch<SetStateAction<boolean>>
 }
 export default function MobileStrip({ openLoginModal }: Props) {
     const router = useRouter();
     const { isAuthenticated, user } = useAuth();
-    const cartUnits = cartCount(useCart().items);
     const { scrollY } = useScroll();
     const [scrollDirection, setScrollDirection] = useState("up")
     useMotionValueEvent(scrollY, "change", (current) => {
@@ -33,7 +31,7 @@ export default function MobileStrip({ openLoginModal }: Props) {
                 damping: 30,
             }}
             className='md:hidden fixed inset-x-0 -bottom-1 h-16 w-full z-40'>
-            <div className="w-full h-full bg-primary-600 grid grid-cols-4">
+            <div className="w-full h-full bg-primary-600 grid grid-cols-3">
                 <Link aria-label="Inicio" href={'/'} className="w-full h-full flex items-center justify-center hover:bg-primary-500 transition-colors duration-300 ease-linear">
                     <Home fill="white" className="text-white" size={28} strokeWidth={1.8} />
                     <span className="sr-only">Inicio</span>
@@ -42,17 +40,6 @@ export default function MobileStrip({ openLoginModal }: Props) {
                     <Heart fill="white" className="text-white" size={28} strokeWidth={1.8} />
                     <span className="sr-only">Inicio</span>
                 </Link>
-                <button type="button" aria-label="Carrito de compra" onClick={openCart} className="relative w-full h-full flex items-center justify-center hover:bg-primary-500 transition-colors duration-300 ease-linear cursor-pointer">
-                    <span className="relative">
-                        <ShoppingCart fill="white" className="text-white" size={28} strokeWidth={1.8} />
-                        {cartUnits > 0 && (
-                            <span aria-hidden="true" className="absolute -right-2 -top-2 flex h-5 min-w-5 items-center justify-center rounded-full bg-white px-1 text-[11px] font-bold leading-none text-primary-600 shadow">
-                                {cartUnits > 99 ? '99+' : cartUnits}
-                            </span>
-                        )}
-                    </span>
-                    <span className="sr-only">Carrito de compra{cartUnits > 0 ? `, ${cartUnits} ${cartUnits === 1 ? 'unidad' : 'unidades'}` : ''}</span>
-                </button>
                 <button aria-label="Cuenta/Perfil" className="w-full h-full flex items-center justify-center hover:bg-primary-500 transition-colors duration-300 ease-linear cursor-pointer"
                     onClick={() => isAuthenticated ? router.push(`/profile/${user?.customer_id}`) : openLoginModal(true)}
                 >

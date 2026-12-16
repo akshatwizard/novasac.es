@@ -7,9 +7,9 @@ import Faq from '@/components/faq'
 // import Hero from '@/components/hero/hero'
 import Industry from '@/components/industry'
 // import NewsLetter from '@/components/news_letter'
-import ProductCategory from '@/components/product_category'
+// import ProductCategory from '@/components/product_category'
 import RecycledBagsSection from '@/components/recycled_bags_section'
-import Products from '@/components/new_arrival_products'
+// import Products from '@/components/new_arrival_products'
 // import Promotional from '@/components/promotional'
 // import Testimonials from '@/components/testimonials'
 import WhyChooseUs from '@/components/why_choose_us'
@@ -18,8 +18,8 @@ import WhyChooseUs from '@/components/why_choose_us'
 export default function Home() {
   return (
     <main className='overflow-hidden'>
-      <Products limit={6} />
-      <ProductCategory />
+      {/* <Products limit={6} /> */}
+      {/* <ProductCategory /> */}
       <BentoGrid />
       <RecycledBagsSection />
       <About />

@@ -2,11 +2,9 @@
 
 import Section from './ui/section'
 import Wrapper from './ui/wrapper'
-import { useState } from 'react'
-import HomeProductCard, { productImage } from './home_product_card'
-import OrderRequestModal from './order_request_modal'
+import HomeProductCard from './home_product_card'
 import Link from 'next/link'
-import { ArrowRight, Clock, PackageSearch, ShoppingCart } from 'lucide-react'
+import { ArrowRight, Clock, PackageSearch } from 'lucide-react'
 import { useQuery } from '@tanstack/react-query';
 import axios from 'axios';
 import { ProductData, ProductResponse } from '@/types/home_product.types';
@@ -31,10 +29,6 @@ type Props = {
 }
 
 export default function Products({ limit }: Props) {
-    const [buyProduct, setBuyProduct] = useState<ProductData | null>(null)
-    const [buyQty, setBuyQty] = useState(1);
-    const openBuy = (product: ProductData, qty: number) => { setBuyProduct(product); setBuyQty(qty); };
-
     const { data, isLoading, error } = usePopularProducts();
 
     const products = (data && limit ? data.slice(0, limit) : data) ?? []
@@ -47,7 +41,7 @@ export default function Products({ limit }: Props) {
         <EmptyState message="No se han encontrado productos." />
     ) : (
         products.map((product) => (
-            <HomeProductCard product={product} onBuyNow={openBuy} key={product.id} />
+            <HomeProductCard product={product} key={product.id} />
         ))
     )
 
@@ -67,7 +61,7 @@ export default function Products({ limit }: Props) {
                                 Los más vendidos, <em className="text-primary-500">listos para pedir</em>
                             </h2>
                             <p className="max-w-2xl text-pretty text-zinc-600 md:text-lg text-base">
-                                Añádelos al carrito o cómpralos ahora: te confirmamos precio y entrega en 1 día laborable.
+                                Elige un producto y solicita información: te respondemos en 1 día laborable.
                             </p>
                         </div>
                         <Link
@@ -85,7 +79,7 @@ export default function Products({ limit }: Props) {
                             ? Array.from({ length: limit }).map((_, i) => <HorizontalSkeleton key={i} />)
                             : products.length > 0
                                 ? products.map((product) => (
-                                    <HomeProductCard key={product.id} product={product} onBuyNow={openBuy} horizontal />
+                                    <HomeProductCard key={product.id} product={product} horizontal />
                                 ))
                                 : grid}
                     </div>
@@ -100,12 +94,6 @@ export default function Products({ limit }: Props) {
                 </Wrapper>
             )}
 
-            {buyProduct && (
-                <OrderRequestModal
-                    items={[{ title: buyProduct.title, size: '', qty: buyQty, image: productImage(buyProduct), sku: buyProduct.sku ?? undefined }]}
-                    onClose={() => setBuyProduct(null)}
-                />
-            )}
         </Section>
     );
 }
@@ -125,10 +113,9 @@ function PopularBanner() {
                     Productos <em className="font-normal">Populares</em>
                 </h1>
                 <p className="text-pretty text-white/90 md:text-lg text-base">
-                    Nuestras bolsas más vendidas, listas para pedir. Añádelas al carrito o cómpralas ahora: te confirmamos precio y entrega en 1 día laborable.
+                    Nuestras bolsas más vendidas. Elige un producto y solicita información: nuestro equipo te ayuda a encontrar la bolsa que necesitas.
                 </p>
                 <ul className="mt-1 flex flex-wrap gap-x-5 gap-y-2 text-sm font-medium text-white/95">
-                    <li className="inline-flex items-center gap-1.5"><ShoppingCart size={16} /> Sin pago hasta la confirmación</li>
                     <li className="inline-flex items-center gap-1.5"><Clock size={16} /> Respuesta en 1 día laborable</li>
                 </ul>
             </div>
@@ -142,8 +129,7 @@ function HorizontalSkeleton() {
             <div className="w-32 sm:w-40 aspect-square bg-zinc-200 shrink-0" />
             <div className="flex-1 p-4 space-y-2">
                 <div className="h-4 w-3/4 bg-zinc-200 rounded" />
-                <div className="h-5 w-1/3 bg-zinc-200 rounded" />
-                <div className="h-8 w-full bg-zinc-100 rounded-full" />
+                <div className="h-3 w-1/2 bg-zinc-100 rounded" />
             </div>
         </div>
     );
@@ -156,7 +142,6 @@ function ProductCardSkeleton() {
             <div className="p-3 space-y-2">
                 <div className="h-3 w-1/2 bg-zinc-200 rounded-full" />
                 <div className="h-4 w-3/4 bg-zinc-200 rounded" />
-                <div className="h-5 w-1/3 bg-zinc-200 rounded" />
             </div>
         </div>
     );

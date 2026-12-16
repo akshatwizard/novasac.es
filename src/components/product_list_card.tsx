@@ -11,22 +11,6 @@ export default function ProductListCard({
     attributeValue,
 }: ProductCardProps) {
     const href = `/products/${product.slug}/${attributeValue}`;
-    const formatPrice = (amount: number) =>
-        new Intl.NumberFormat("en-IN", {
-            style: "currency",
-            currency: "EUR",
-            minimumFractionDigits: 2,
-            maximumFractionDigits: 2,
-        }).format(amount);
-
-        const mrp = product.mrp;
-        const offerRate = product.offer_price;
-        const discount =
-            mrp !== null &&
-            offerRate !== null &&
-            mrp > offerRate
-        ? Math.round(((mrp - offerRate) / mrp) * 100)
-        : null;
     const isOutOfStock = product.stock_quantity === 0;
     return (
         <Link
@@ -46,15 +30,6 @@ export default function ProductListCard({
                         : "group-hover:scale-110"
                         }`}
                 />
-
-                {/* Discount */}
-                {/* {discount !== null && !isOutOfStock && (
-                    <div className="absolute top-3 left-3">
-                        <span className="bg-primary-500/90 backdrop-blur text-white text-[11px] px-2 py-1 rounded-md shadow">
-                            {discount}% OFF
-                        </span>
-                    </div>
-                )} */}
 
                 {/* Out of stock */}
                 {isOutOfStock && (
@@ -79,25 +54,7 @@ export default function ProductListCard({
                         SKU · {product.sku}
                     </p>
                 )}
-                {/* Price */}
-                <div className="flex items-end justify-between">
-
-                    <div className="flex flex-col gap-0.5">
-                        {mrp !== null && (
-                            <span className="text-[18px] font-semibold text-primary-500">
-                                {formatPrice(mrp)}
-                            </span>
-                        )}
-
-                        {/* {mrp !== null && offerRate !== null && mrp > offerRate && (
-                            <span className="text-xs text-gray-400">
-                                <del>
-                                    {formatPrice(mrp)}
-                                </del>
-                            </span>
-                        )} */}
-                    </div>                   
-
+                <div className="flex items-end justify-end">
                     {/* subtle arrow */}
                     <div className="opacity-0 group-hover:opacity-100 transition transform group-hover:translate-x-1">
                         <svg

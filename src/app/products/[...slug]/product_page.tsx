@@ -12,23 +12,13 @@ import {
 } from "@/types/single_product.types";
 import { fetchProductDetail, productKeys } from "@/hooks/fetch_product";
 import { ChevronDown, FileText, Settings2, Sparkles } from "lucide-react";
-import ProductModals from "@/components/product_modal";
+import ProductEnquiry from "@/components/product_modal";
 
 interface Props {
   slug: string[];
   initialData: ProductDetailApiResponse;
 }
 const NO_IMAGE = "/images/no-image.svg";
-const eurFormatter = new Intl.NumberFormat("es-ES", {
-  style: "currency",
-  currency: "EUR",
-  minimumFractionDigits: 2,
-  maximumFractionDigits: 2,
-});
-const formatEUR = (n: number | string | null | undefined) => {
-  const value = Number(n);
-  return Number.isFinite(value) ? eurFormatter.format(value) : "";
-};
 
 export default function ProductDetailClient({ slug, initialData }: Props) {
   const { data } = useQuery({
@@ -82,32 +72,6 @@ export default function ProductDetailClient({ slug, initialData }: Props) {
     };
   }, [mainApi, onSelect]);
 
-  // Precio fijo: cuando la fila del precio queda por detrás del menú, una barra con el título,
-  // el precio por bolsa y el total del pedido se queda justo debajo del menú fijo (arriba del todo
-  // en móviles). Se comprueba en cada desplazamiento y cambio de tamaño.
-  const priceRef = useRef<HTMLDivElement>(null);
-  const [showStickyPrice, setShowStickyPrice] = useState(false);
-  useEffect(() => {
-    const update = () => {
-      const el = priceRef.current;
-      if (!el) return;
-      const menuBottom = window.innerWidth >= 1150 ? 48 : 0; // menú de escritorio: h-12, fijo
-      setShowStickyPrice(el.getBoundingClientRect().bottom < menuBottom);
-    };
-    update();
-    window.addEventListener("scroll", update, { passive: true });
-    window.addEventListener("resize", update);
-    return () => {
-      window.removeEventListener("scroll", update);
-      window.removeEventListener("resize", update);
-    };
-  }, []);
-  const unitPrice = p.mrp != null && Number.isFinite(Number(p.mrp)) ? Number(p.mrp) : null;
-
-  // Cantidad del control deslizante de la página; calcula el total y se usa en Comprar ahora.
-  const [qty, setQty] = useState(1);
-  const total = unitPrice !== null ? Math.round(unitPrice * qty * 100) / 100 : null;
-
   const breadcrumb = [
     { label: "Inicio", href: "/" },
     ...(p.category
@@ -119,33 +83,6 @@ export default function ProductDetailClient({ slug, initialData }: Props) {
 
   return (
     <div className="py-6 lg:py-10">
-      {/* Barra de precio fija (ver priceRef) */}
-      <div
-        aria-hidden={!showStickyPrice}
-        className={`fixed inset-x-0 top-0 min-[1150px]:top-12 z-30 border-b border-stone-200 bg-white/95 shadow-sm backdrop-blur-md transition-transform duration-300 ${showStickyPrice ? "translate-y-0" : "-translate-y-[calc(100%+3rem)]"}`}
-        style={{ visibility: showStickyPrice ? "visible" : "hidden", transition: "transform 300ms, visibility 300ms" }}
-      >
-        <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-2.5 sm:px-8">
-          <div className="relative size-10 shrink-0 overflow-hidden rounded-lg border border-stone-100 bg-white">
-            <Image src={thumbImages[0] ?? "/images/no-image.svg"} alt="" fill sizes="40px" className="object-contain" />
-          </div>
-          <p className="min-w-0 flex-1 truncate text-sm font-medium text-stone-700">{p.title}</p>
-          {unitPrice !== null && total !== null ? (
-            <div className="shrink-0 text-right leading-tight sm:flex sm:items-center sm:gap-5">
-              <p className="text-xs text-stone-500 sm:text-sm">
-                <span className="font-semibold text-stone-900">{formatEUR(unitPrice)}</span> / bolsa
-              </p>
-              <p className="text-sm sm:rounded-lg sm:bg-primary-50 sm:px-3 sm:py-1.5">
-                <span className="text-stone-500">{qty.toLocaleString("es-ES")} {qty === 1 ? "bolsa" : "bolsas"}: </span>
-                <span className="text-base font-bold text-primary-600 sm:text-lg">{formatEUR(total)}</span>
-              </p>
-            </div>
-          ) : (
-            <span className="shrink-0 text-sm font-semibold text-stone-500">Precio bajo consulta</span>
-          )}
-        </div>
-      </div>
-
       <nav
         aria-label="Ruta de navegación"
         className="flex items-center gap-1.5 text-[11px] text-stone-400 tracking-wide mb-8 flex-wrap"
@@ -292,19 +229,6 @@ export default function ProductDetailClient({ slug, initialData }: Props) {
             </p>
           )}
 
-          {/* Price row */}
-          <div ref={priceRef} className="flex items-baseline gap-3">
-            {p.mrp != null ? (
-              <span className="text-2xl font-semibold text-primary-500">
-                {formatEUR(p.mrp)}
-              </span>
-            ) : (
-              <span className="text-sm text-stone-400 italic">
-                Precio bajo consulta — contáctanos para un presupuesto
-              </span>
-            )}
-          </div>
-
           <div className="h-px bg-stone-100" />
           {p.attributes?.length > 0 && (
             <div className="space-y-4">
@@ -389,10 +313,7 @@ export default function ProductDetailClient({ slug, initialData }: Props) {
               </span>
             )}
           </div>
-          <ProductModals
-            qty={qty}
-            onQtyChange={setQty}
-            unitPrice={unitPrice}
+          <ProductEnquiry
             product={{
               id: p.id,
               title: p.title,
@@ -634,7 +555,6 @@ function RelatedProductsSection({ products }: { products: RelatedProduct[] }) {
       <div className="overflow-hidden" ref={ref}>
         <div className="flex gap-4">
           {products.map((product) => {
-            const mrp = product.mrp != null ? Number(product.mrp) : null;
             return (
               <Link
                 key={product.id}
@@ -661,11 +581,6 @@ function RelatedProductsSection({ products }: { products: RelatedProduct[] }) {
                     <p className="text-[13px] text-stone-700 font-medium leading-snug line-clamp-2 group-hover:text-primary-800 transition-colors">
                       {product.title}
                     </p>
-                    {mrp !== null && Number.isFinite(mrp) && (
-                      <span className="mt-1 block text-[18px] font-semibold text-primary-500">
-                        {formatEUR(mrp)}
-                      </span>
-                    )}
                   </div>
                 </div>
               </Link>

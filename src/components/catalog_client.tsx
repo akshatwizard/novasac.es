@@ -11,8 +11,6 @@ import ProductListCard from './product_list_card'
 const SORT_OPTIONS = [
     { label: 'Relevancia', value: '' },
     { label: 'Novedades primero', value: 'new-arrivals' },
-    { label: 'Precio: de menor a mayor', value: 'price-low-to-high' },
-    { label: 'Precio: de mayor a menor', value: 'price-high-to-low' },
     { label: 'Orden A-Z', value: 'a-to-z-order' },
 ] as const
 
@@ -42,8 +40,9 @@ export default function CatalogClient({ slug, initialFilters, initialProducts, i
     }, [searchParams])
 
     const [activeFilters, setActiveFilters] = useState<Record<string, string[]>>(parseFiltersFromUrl)
+    // Unknown values (such as the old price sorts in saved links) fall back to the default order.
     const [sort, setSort] = useState<SortValue>(
-        (searchParams.get('sort') as SortValue) ?? ''
+        () => SORT_OPTIONS.find((o) => o.value === searchParams.get('sort'))?.value ?? ''
     )
     const [sortOpen, setSortOpen] = useState(false)
     const sortRef = useRef<HTMLDivElement>(null)

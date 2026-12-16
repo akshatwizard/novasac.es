@@ -9,23 +9,6 @@ type Props = {
 }
 
 export default function ProductCard({ product }: Props) {
-    const formatPrice = (amount: number) =>
-        new Intl.NumberFormat("en-IN", {
-            style: "currency",
-            currency: "EUR",
-            minimumFractionDigits: 2,
-            maximumFractionDigits: 2,
-        }).format(amount);
-
-        const mrp = product.mrp;
-        const offerRate = product.offer_rate;
-        const discount =
-            mrp !== null &&
-            offerRate !== null &&
-            mrp > offerRate
-        ? Math.round(((mrp - offerRate) / mrp) * 100)
-        : null;
-
     return (
         <div className="w-full h-full border border-gray-200 rounded-xl bg-white group transition-all duration-300 ease-in-out hover:border-primary-300 cursor-pointer hover:shadow-soft">
             <div className="relative w-full h-full">
@@ -58,23 +41,6 @@ export default function ProductCard({ product }: Props) {
                         {product.title}
                     </Link>
 
-                    {/* Pricing */}
-                    <div className="flex flex-col gap-0.5">
-                        {mrp !== null && (
-                            <span className="text-[18px] font-semibold text-primary-500">
-                                {/* {formatPrice(offerRate)} */}
-                                {formatPrice(mrp)}
-                            </span>
-                        )}
-
-                        {/* {mrp !== null && offerRate !== null && mrp > offerRate && (
-                            <span className="text-xs text-gray-400">
-                                <del>
-                                    {formatPrice(mrp)}
-                                </del>
-                            </span>
-                        )} */}
-                    </div>
                     {/* SKU */}
                     {product.sku && (
                         <p className="text-[10px] text-zinc-400 flex items-center gap-1">
@@ -84,23 +50,6 @@ export default function ProductCard({ product }: Props) {
                     )}
                 </div>
 
-                {/* Discount ribbon */}
-                {/* {discount !== null && (
-                    <div className="absolute top-5 left-0 flex items-center">
-                        <div className="relative bg-primary-500 text-white text-xs font-medium pl-1.5 pr-1">
-                            {discount}% OFF
-                            <span
-                                className="absolute top-0 left-full w-0 h-0"
-                                style={{
-                                    borderTop: "8px solid rgba(255,113,10,0.5)",
-                                    borderBottom: "8px solid rgba(255,113,10,0.5)",
-                                    borderLeft: "8px solid rgba(255,113,10,0.8)",
-                                    borderRight: "8px solid transparent",
-                                }}
-                            />
-                        </div>
-                    </div>
-                )} */}
             </div>
         </div>
     );

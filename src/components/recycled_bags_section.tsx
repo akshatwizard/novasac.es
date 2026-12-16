@@ -6,13 +6,10 @@ import Link from 'next/link'
 import { useMutation } from '@tanstack/react-query'
 import axios from 'axios'
 import toast from 'react-hot-toast'
-import { ArrowRight, BadgeCheck, Loader2, MailCheck, Phone, Recycle, ShieldCheck, ShoppingCart, X, Zap, ZoomIn } from 'lucide-react'
+import { ArrowRight, BadgeCheck, Loader2, MailCheck, Phone, Recycle, ShieldCheck, X, ZoomIn } from 'lucide-react'
 import Section from './ui/section'
 import Wrapper from './ui/wrapper'
 import { Heading } from './ui/headings'
-import QuantityStepper from './quantity_stepper'
-import OrderRequestModal from './order_request_modal'
-import QuantitySlider from './quantity_slider'
 import {
     ErrorBanner,
     Field,
@@ -22,14 +19,12 @@ import {
     getApiError,
     inputCls,
 } from './product_modal'
-import { addToCart } from '@/lib/cart_store'
 
 const PHONE_DISPLAY = '+34 628 188 044'
 const PHONE_HREF = 'tel:+34628188044'
 
 // ── Listing data ─────────────────────────────────────────────────────────────────────────────
 // Everything the listing shows lives here so it is easy to update.
-const PRODUCT_ID = 'bolsa-reciclada-jardin'
 const PRODUCT_TITLE = '100 % Contenido de PP Reciclado'
 const PRODUCT_IMAGE = '/images/recycled/garden-bag-infographic.jpg'
 // The product details (recycled material, carbon footprint, UNE-EN 15343 traceability, EU
@@ -40,10 +35,6 @@ const PRODUCT_IMAGE_ALT =
 // This bag is sold in one size only, so there is no size picker.
 const SIZE = '85 × 85 × 90 cm'
 
-// No price has been published yet. Put the unit price (in euros) here and the listing switches
-// from "Precio bajo consulta" to the price automatically.
-const LISTING = { priceEur: null as number | null }
-
 // The four product lines of the /recycled-bags page (used as interests in the enquiry form).
 const PRODUCT_LINES = [
     { label: 'Big Bags', href: '/recycled-bags#fibc' },
@@ -52,16 +43,9 @@ const PRODUCT_LINES = [
     { label: 'Bolsas de basura', href: '/recycled-bags#garbage' },
 ]
 
-const euro = new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR' })
-
 export default function RecycledBagsSection() {
-    const [qty, setQty] = useState(1)
-    const [buyOpen, setBuyOpen] = useState(false)
     const [enquiryOpen, setEnquiryOpen] = useState(false)
     const [zoomOpen, setZoomOpen] = useState(false)
-
-    // Adds the line and opens the cart drawer, which is the confirmation.
-    const handleAddToCart = () => addToCart({ productId: PRODUCT_ID, title: PRODUCT_TITLE, size: SIZE, image: PRODUCT_IMAGE }, qty)
 
     return (
         <Section>
@@ -101,7 +85,7 @@ export default function RecycledBagsSection() {
                         </button>
                     </div>
 
-                    {/* Buy box */}
+                    {/* Details */}
                     <div className="flex flex-col justify-center gap-4 border-t border-primary-100 p-5 sm:p-6 md:border-l md:border-t-0 lg:px-8">
                         <div className="flex flex-col gap-2">
                             <div className="flex flex-wrap items-center gap-2">
@@ -131,72 +115,27 @@ export default function RecycledBagsSection() {
 
                         <hr className="border-zinc-100" />
 
-                        {/* Price, size, quantity */}
-                        <div className="grid grid-cols-2 gap-x-6 gap-y-4 lg:grid-cols-[minmax(0,1.3fr)_auto_auto]">
-                            <div className="col-span-2 lg:col-span-1">
-                                <p className="text-[11px] font-semibold uppercase tracking-widest text-zinc-400">Precio</p>
-                                {LISTING.priceEur !== null ? (
-                                    <p className="mt-0.5 text-2xl font-bold text-zinc-900">
-                                        {euro.format(LISTING.priceEur)}
-                                        <span className="ml-2 text-sm font-normal text-zinc-500">por unidad</span>
-                                    </p>
-                                ) : (
-                                    <>
-                                        <p className="mt-0.5 text-xl font-bold text-zinc-900">Precio bajo consulta</p>
-                                        <p className="text-xs leading-relaxed text-zinc-500">
-                                            Te lo confirmamos en 1 día laborable, según la cantidad.
-                                        </p>
-                                    </>
-                                )}
-                            </div>
-                            <div className="flex flex-col gap-1.5">
-                                <p className="text-[11px] font-semibold uppercase tracking-widest text-zinc-400">Tamaño</p>
-                                <span className="w-fit rounded-xl border border-primary-500 bg-primary-50 px-3 py-2 text-sm font-semibold text-primary-700 ring-1 ring-primary-500">
-                                    <span className="whitespace-nowrap">{SIZE}</span>
-                                </span>
-                            </div>
-                            <div className="flex flex-col gap-1.5">
-                                <p className="text-[11px] font-semibold uppercase tracking-widest text-zinc-400">Cantidad</p>
-                                <QuantityStepper value={qty} onChange={setQty} label="Cantidad" compact />
-                            </div>
+                        <div className="flex flex-col gap-1.5">
+                            <p className="text-[11px] font-semibold uppercase tracking-widest text-zinc-400">Tamaño</p>
+                            <span className="w-fit whitespace-nowrap rounded-xl border border-primary-500 bg-primary-50 px-3 py-2 text-sm font-semibold text-primary-700 ring-1 ring-primary-500">
+                                {SIZE}
+                            </span>
                         </div>
 
                         {/* Actions */}
-                        <div className="flex flex-wrap items-center gap-3">
+                        <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
                             <button
                                 type="button"
-                                onClick={handleAddToCart}
-                                className="inline-flex flex-1 items-center justify-center gap-2 rounded-full bg-primary-500 px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-primary-500/25 transition-all hover:bg-primary-600 active:scale-[0.98] sm:flex-none"
+                                onClick={() => setEnquiryOpen(true)}
+                                className="inline-flex items-center justify-center gap-2 rounded-full bg-primary-500 px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-primary-500/25 transition-all hover:bg-primary-600 active:scale-[0.98] cursor-pointer max-sm:w-full"
                             >
-                                <ShoppingCart className="h-4 w-4" />
-                                Añadir al carrito
+                                <MailCheck className="h-4 w-4" />
+                                Solicitar información
                             </button>
-                            <button
-                                type="button"
-                                onClick={() => setBuyOpen(true)}
-                                className="inline-flex flex-1 items-center justify-center gap-2 rounded-full bg-zinc-900 px-6 py-3 text-sm font-semibold text-white transition-all hover:bg-zinc-800 active:scale-[0.98] sm:flex-none"
-                            >
-                                <Zap className="h-4 w-4" />
-                                Comprar ahora
-                            </button>
-                            {/* Control deslizante de cantidad, sincronizado con la casilla Cantidad */}
-                            <div className="w-full sm:max-w-md">
-                                <QuantitySlider value={qty} onChange={setQty} />
-                            </div>
-                            <div className="flex w-full flex-wrap items-center gap-x-4 gap-y-1 text-sm xl:ml-auto xl:w-auto xl:flex-col xl:items-end">
-                                <button
-                                    type="button"
-                                    onClick={() => setEnquiryOpen(true)}
-                                    className="inline-flex items-center gap-1.5 font-semibold text-primary-700 hover:underline"
-                                >
-                                    <MailCheck className="h-4 w-4" />
-                                    Solicitar información
-                                </button>
-                                <a href={PHONE_HREF} className="inline-flex items-center gap-1.5 font-medium text-zinc-700 hover:text-primary-600">
-                                    <Phone className="h-3.5 w-3.5" />
-                                    {PHONE_DISPLAY}
-                                </a>
-                            </div>
+                            <a href={PHONE_HREF} className="inline-flex items-center gap-1.5 text-sm font-medium text-zinc-700 hover:text-primary-600">
+                                <Phone className="h-3.5 w-3.5" />
+                                {PHONE_DISPLAY}
+                            </a>
                         </div>
                     </div>
                 </div>
@@ -224,13 +163,6 @@ export default function RecycledBagsSection() {
                         />
                     </div>
                 </ModalOverlay>
-            )}
-
-            {buyOpen && (
-                <OrderRequestModal
-                    items={[{ title: PRODUCT_TITLE, size: SIZE, qty, image: PRODUCT_IMAGE }]}
-                    onClose={() => setBuyOpen(false)}
-                />
             )}
 
             {enquiryOpen && <RecycledEnquiryModal onClose={() => setEnquiryOpen(false)} />}
