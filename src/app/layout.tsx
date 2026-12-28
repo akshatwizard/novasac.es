@@ -50,6 +50,15 @@ export default async function RootLayout({
       <body
         className={`${montserrat.variable} ${open_sans.variable} antialiased`}
       >
+        {/* Google Tag Manager (noscript) */}
+        <noscript>
+          <iframe
+            src="https://www.googletagmanager.com/ns.html?id=GTM-PJNNFHJW"
+            height="0"
+            width="0"
+            style={{ display: "none", visibility: "hidden" }}
+          />
+        </noscript>
         <JsonLd data={[ORGANIZATION_JSONLD, WEBSITE_JSONLD]} />
         <TopBar />
         <GoogleOAuthProvider clientId={process.env.GOOGLE_CLIENT_ID!}>
@@ -65,6 +74,13 @@ export default async function RootLayout({
           </Providers>
         </GoogleOAuthProvider>
         <Toaster />
+        {/* Google Tag Manager GTM-PJNNFHJW, with the gtag() helper from the client's snippet */}
+        <Script id="gtm" strategy="afterInteractive">
+          {`window.dataLayer = window.dataLayer || [];
+          function gtag(){dataLayer.push(arguments);}
+          gtag('js', new Date());
+          (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-PJNNFHJW');`}
+        </Script>
         {/* <Script id="crisp" strategy="afterInteractive">
           {`window.$crisp=[];window.CRISP_WEBSITE_ID="bf4c7f16-6457-40f8-af4e-82a2961672f1";(function(){var d = document;var s = d.createElement("script");s.src="https://client.crisp.chat/l.js";s.async=1;d.getElementsByTagName("head")[0].appendChild(s)})()`}
         </Script> */}
