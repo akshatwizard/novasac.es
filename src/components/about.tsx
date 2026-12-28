@@ -9,9 +9,9 @@ export default function About() {
             <Wrapper>
                 <div className='w-full grid grid-cols-1 lg:grid-cols-[500px_1fr] gap-10 md:gap-4'>
                     <div className='w-full h-full'>
-                        <h1 className='lg:text-6xl md:text-5xl text-3xl leading-tight font-light text-zinc-900'>
+                        <h2 className='lg:text-6xl md:text-5xl text-3xl leading-tight font-light text-zinc-900'>
                             Tu socio <br /> en <em className='text-primary-500'>soluciones de embalaje</em> <br />desde 1980
-                        </h1>
+                        </h2>
                     </div>
                     <div className='w-full h-full grid place-content-center'>
                         <p className='text-zinc-700 font-medium lg:text-lg md:text-base text-sm'>

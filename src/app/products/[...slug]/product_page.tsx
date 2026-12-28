@@ -197,7 +197,7 @@ export default function ProductDetailClient({ slug, initialData }: Props) {
                   >
                     <Image
                       src={src}
-                      alt={`Miniatura ${i + 1}`}
+                      alt={`${p.title} — miniatura ${i + 1}`}
                       fill
                       sizes="72px"
                       className="object-cover"
@@ -467,7 +467,7 @@ function ProductTabs({
               ) : (
                 <div
                   className="ws-prose"
-                  dangerouslySetInnerHTML={{ __html: current.content }}
+                  dangerouslySetInnerHTML={{ __html: current.content.replace(/<(\/?)h1\b/gi, "<$1h2") }}
                 />
               )}
             </div>

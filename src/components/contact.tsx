@@ -18,7 +18,8 @@ type ContactDetails = {
     message: string
 }
 
-export default function ContactUs() {
+/** Contact section; `asPage` makes the heading the page H1 (on /contact). */
+export default function ContactUs({ asPage = false }: { asPage?: boolean }) {
     const [contactDetails, setContactDetails] = useState<ContactDetails>({
         name: "",
         email: "",
@@ -65,11 +66,13 @@ export default function ContactUs() {
         <Section>
             <Wrapper>
                 <div className='w-full flex flex-col gap-2'>
-                    <Heading>
-                        Contacto
+                    <Heading as={asPage ? 'h1' : 'h2'}>
+                        {asPage ? 'Contacto: pide presupuesto de big bags y sacos' : 'Contacto'}
                     </Heading>
                     <SubHeading className='max-w-lg'>
-                        ¿Tienes preguntas sobre nuestras soluciones de embalaje? Nuestro equipo está aquí para ayudarte.
+                        {asPage
+                            ? '¿Necesitas big bags, FIBC o sacos industriales? Dinos qué producto, medidas y cantidad necesitas y te enviaremos un presupuesto.'
+                            : '¿Tienes preguntas sobre nuestras soluciones de embalaje? Nuestro equipo está aquí para ayudarte.'}
                     </SubHeading>
                 </div>
 

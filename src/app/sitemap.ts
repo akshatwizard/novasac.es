@@ -15,7 +15,7 @@ export const revalidate = 3600;
 // Every static, public route in the app. Add or remove a line here when a page is
 // added or removed — this is the one place that needs a manual edit for static routes.
 // (Intentionally excluded: /search — needs a query to be a real page; /profile/[user_id] —
-// private per-user content, never indexable.)
+// private per-user content, never indexable; /popular-products — not indexed, nothing links to it.)
 const STATIC_PATHS: { path: string; priority: number; changeFrequency: MetadataRoute.Sitemap[number]["changeFrequency"] }[] = [
     { path: "", priority: 1.0, changeFrequency: "daily" },
     { path: "/about", priority: 0.7, changeFrequency: "monthly" },
@@ -25,7 +25,6 @@ const STATIC_PATHS: { path: string; priority: number; changeFrequency: MetadataR
     { path: "/custom-made-bags", priority: 0.8, changeFrequency: "monthly" },
     { path: "/industries", priority: 0.7, changeFrequency: "monthly" },
     { path: "/novasac-recycling", priority: 0.6, changeFrequency: "monthly" },
-    { path: "/popular-products", priority: 0.8, changeFrequency: "daily" },
     { path: "/privacy", priority: 0.2, changeFrequency: "yearly" },
     { path: "/recycled-bags", priority: 0.8, changeFrequency: "weekly" },
     { path: "/technical-textiles", priority: 0.8, changeFrequency: "monthly" },
@@ -48,6 +47,8 @@ async function getIndustryEntries(): Promise<SitemapEntry[]> {
     }));
 }
 
+// Not used while the English posts are out of the sitemap (see below).
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 async function getBlogEntries(): Promise<SitemapEntry[]> {
     try {
         const res = await axios.get<BlogResponse>("https://admin.novasac.es/api/home/blog");
@@ -142,11 +143,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         priority,
     }));
 
-    const [industryEntries, blogEntries, categoryAndProductEntries] = await Promise.all([
+    // Blog posts are left out while they are in English and not indexed (see blog/[slug]/page.tsx).
+    // Add getBlogEntries() back here once Spanish guides are published.
+    const [industryEntries, categoryAndProductEntries] = await Promise.all([
         getIndustryEntries(),
-        getBlogEntries(),
         getCategoryAndProductEntries(),
     ]);
 
-    return [...staticEntries, ...industryEntries, ...blogEntries, ...categoryAndProductEntries];
+    return [...staticEntries, ...industryEntries, ...categoryAndProductEntries];
 }

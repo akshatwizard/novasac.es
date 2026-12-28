@@ -160,7 +160,7 @@ export default function Header() {
                         >
                             <Image
                                 src={"/images/wap.png"}
-                                alt=''
+                                alt='WhatsApp'
                                 width={20}
                                 height={20}
                                 className='size-7'

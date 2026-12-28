@@ -185,14 +185,7 @@ export default function Footer() {
                 </div>
 
                 {/* Bottom Section */}
-                <div className="flex flex-col md:flex-row justify-between items-center gap-6 py-6 border-t border-zinc-200">
-
-                    <div className="flex items-center gap-3">
-                        <img alt="Opciones de Pago" src="/images/footer/mastercard.png" className="h-7" />
-                        <img alt="Opciones de Pago" src="/images/footer/visa.png" className="h-7" />
-                        <img alt="Opciones de Pago" src="/images/footer/paypal.png" className="h-7" />
-                        <img alt="Opciones de Pago" src="/images/footer/applepay.png" className="h-7" />
-                    </div>
+                <div className="flex flex-col md:flex-row justify-center items-center gap-6 py-6 border-t border-zinc-200">
 
                     <div className="text-center text-xs text-zinc-500">
                         <Link href="/terms" className="mx-3">Términos y Condiciones</Link>

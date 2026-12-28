@@ -3,7 +3,6 @@ import Section from './ui/section'
 import Wrapper from './ui/wrapper'
 import { Heading, SubHeading } from './ui/headings'
 import { useState } from 'react';
-import { motion, AnimatePresence } from "motion/react";
 import { ChevronDown, HelpCircle } from "lucide-react";
 import { useQuery } from '@tanstack/react-query';
 import axios from 'axios';
@@ -33,6 +32,7 @@ function FAQItem({ faq, isOpen, onToggle }: { faq: FAQData; isOpen: boolean; onT
         <div className="border border-zinc-200 rounded-xl overflow-hidden">
             <button
                 onClick={onToggle}
+                aria-expanded={isOpen}
                 className="w-full flex items-center justify-between px-6 py-4 text-left"
             >
                 <span className="font-medium text-zinc-800 pr-4">
@@ -45,29 +45,24 @@ function FAQItem({ faq, isOpen, onToggle }: { faq: FAQData; isOpen: boolean; onT
                 />
             </button>
 
-            <AnimatePresence initial={false}>
-                {isOpen && (
-                    <motion.div
-                        key="content"
-                        initial={{ height: 0, opacity: 0 }}
-                        animate={{ height: "auto", opacity: 1 }}
-                        exit={{ height: 0, opacity: 0 }}
-                        transition={{ duration: 0.35, ease: "easeInOut" }}
-                        className="overflow-hidden"
-                    >
-                        <div
-                            className="px-6 pb-5 text-sm text-zinc-600 leading-relaxed prose prose-sm max-w-none"
-                            dangerouslySetInnerHTML={{ __html: faq.answer }}
-                        />
-                    </motion.div>
-                )}
-            </AnimatePresence>
+            {/* The answer is always in the page (search engines read it); only its height animates. */}
+            <div
+                className={`grid transition-[grid-template-rows,opacity] duration-350 ease-in-out ${isOpen ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"}`}
+                aria-hidden={!isOpen}
+            >
+                <div className="overflow-hidden">
+                    <div
+                        className="px-6 pb-5 text-sm text-zinc-600 leading-relaxed prose prose-sm max-w-none"
+                        dangerouslySetInnerHTML={{ __html: faq.answer }}
+                    />
+                </div>
+            </div>
         </div>
     );
 }
 
 
-export default function Faq() {
+export default function Faq({ initialFaqs }: { initialFaqs?: FAQData[] }) {
     const [active, setActive] = useState<number | null>(null);
 
     const { data, isLoading, error } = useQuery<FAQData[]>({
@@ -78,6 +73,7 @@ export default function Faq() {
             );
             return res.data.data;
         },
+        initialData: initialFaqs,
     });
 
     return (

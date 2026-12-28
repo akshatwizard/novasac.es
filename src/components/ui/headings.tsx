@@ -29,14 +29,16 @@ export function PageHeading({ children, className, ...rest }: Props) {
     )
 }
 
-export function Heading({ children, className, ...rest }: Props1) {
+/** Section heading: an h2, or the page's h1 when `as="h1"` (e.g. when the section is the whole page). */
+export function Heading({ children, className, as = "h2", ...rest }: Props1 & { as?: "h1" | "h2" }) {
+    const Tag = as
     return (
-        <h2
+        <Tag
             className={cn("font-semibold lg:text-4xl text-3xl leading-tight antialiased text-zinc-900", className)}
             {...rest}
         >
             {children}
-        </h2>
+        </Tag>
     )
 }
 

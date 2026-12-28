@@ -1,4 +1,8 @@
 import About from '@/components/about'
+import HomeIntro from '@/components/home_intro'
+import JsonLd from '@/components/json_ld'
+import { getFaqs } from '@/lib/server_data'
+import { faqJsonLd, staticPageMetadata } from '@/lib/seo'
 // import AdditionalDetails from '@/components/additional_details'
 import BentoGrid from '@/components/bento_grid'
 // import Blogs from '@/components/blogs'
@@ -15,9 +19,16 @@ import RecycledBagsSection from '@/components/recycled_bags_section'
 import WhyChooseUs from '@/components/why_choose_us'
 // import TrendingProducts from '@/components/trending_product'
 
-export default function Home() {
+export const metadata = staticPageMetadata('/')
+
+export default async function Home() {
+  // Server-side, so the questions and answers are in the HTML.
+  const faqs = await getFaqs()
+
   return (
     <main className='overflow-hidden'>
+      {faqs?.length ? <JsonLd data={faqJsonLd(faqs)} /> : null}
+      <HomeIntro />
       {/* <Products limit={6} /> */}
       {/* <ProductCategory /> */}
       <BentoGrid />
@@ -31,7 +42,7 @@ export default function Home() {
       {/* <Testimonials /> */}
       {/* <Blogs /> */}
       <ContactUs />
-      <Faq />
+      <Faq initialFaqs={faqs ?? undefined} />
       {/* <NewsLetter /> */}
     </main>
   )

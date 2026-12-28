@@ -71,6 +71,17 @@ export default function DesktopHeader() {
                     />
                   </Link>
 
+                  {/* Closed dropdown: the same links stay in the HTML (hidden) so search engines find every bag type. */}
+                  {active !== key && (
+                    <div hidden>
+                      {item.attributes.flatMap((attr) => attr.values.map((sub) => (
+                        <Link key={`${attr.slug}-${sub.slug}`} href={`/category/${item.category_slug}/${sub.slug}/${attr.slug}`}>
+                          {sub.name}
+                        </Link>
+                      )))}
+                    </div>
+                  )}
+
                   <AnimatePresence>
                     {active === key && item.attributes.map((attr, idx) => (
                       <motion.div

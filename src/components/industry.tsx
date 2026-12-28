@@ -5,12 +5,13 @@ import Wrapper from "./ui/wrapper";
 import { Heading, SubHeading } from "./ui/headings";
 import { industries } from "@/constant/industries_data";
 import { ArrowUpRight } from "lucide-react";
-export default function Industry() {
+/** Sector cards; `asPage` makes the heading the page H1 (on /industries). */
+export default function Industry({ asPage = false }: { asPage?: boolean }) {
     return (
         <Section className="bg-primary-100">
             <Wrapper>
                 <div className="text-center flex flex-col gap-2">
-                    <Heading className="text-primary-500">Industrias a las que Servimos</Heading>
+                    <Heading as={asPage ? "h1" : "h2"} className="text-primary-500">{asPage ? "Big bags y sacos por sector" : "Industrias a las que Servimos"}</Heading>
                     <SubHeading className="text-primary-400">
                         Ofrecemos soluciones de embalaje fiables en múltiples industrias.
                     </SubHeading>

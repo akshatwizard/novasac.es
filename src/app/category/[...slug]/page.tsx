@@ -5,20 +5,32 @@ import { catalogKeys, fetchCatalog } from '@/hooks/catalog'
 import { CatalogApiResponse } from '@/types/catalog.types'
 import { dehydrate, HydrationBoundary, QueryClient } from '@tanstack/react-query'
 import { Metadata } from 'next'
+import Link from 'next/link'
+import JsonLd from '@/components/json_ld'
+import { breadcrumbJsonLd, CATEGORY_SEO, clip, cleanBackendMeta, pageMetadata } from '@/lib/seo'
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string[] }> }): Promise<Metadata> {
     const { slug } = await params
 
+    const path = `/category/${slug.join('/')}`
+    // Spanish texts written for search (src/lib/seo.ts); other categories fall back to the admin's meta.
+    const seo = CATEGORY_SEO[slug.join('/')]
+    if (seo) return pageMetadata(path, seo)
+
     try {
         const res: CatalogApiResponse = await fetchCatalog({ slug, page: 1 })
-        const { meta } = res.data
-        return {
-            title: meta.title,
-            description: meta.description,
-            keywords: meta.keywords,
-        }
+        const { meta, category, attribute_value } = res.data
+        const name = attribute_value?.name ?? category?.title ?? 'Catálogo'
+        return pageMetadata(path, {
+            title: clip(cleanBackendMeta(meta.title) || `${name} | Novasac`, 60),
+            description: clip(
+                cleanBackendMeta(meta.description) ||
+                    `${name}: big bags y sacos de polipropileno de Novasac Packaging en Valencia. Pide presupuesto sin compromiso.`,
+                155
+            ),
+        })
     } catch {
-        return { title: 'Catálogo de Productos | Wooden Souvenir' }
+        return pageMetadata(path, { title: 'Catálogo de big bags y sacos | Novasac', description: 'Catálogo de big bags FIBC y sacos de polipropileno de Novasac Packaging en Valencia.' })
     }
 }
 
@@ -48,12 +60,19 @@ export default async function ProductsLists({ params }: { params: Promise<{ slug
     const attribute_value = firstPage?.attribute_value?.slug ?? firstPage?.products[0].attributes_value_slug
 
     const pageTitle = firstPage?.attribute_value ? `${firstPage?.attribute_value?.name}` : firstPage?.category.title
+    const pageH1 = CATEGORY_SEO[slug.join('/')]?.h1 ?? pageTitle
+    const categorySlug = firstPage?.category?.slug ?? slug[0]
+    const crumbs = [
+        ...(firstPage?.category ? [{ name: firstPage.category.title, path: `/category/${categorySlug}` }] : []),
+        ...(firstPage?.attribute_value ? [{ name: firstPage.attribute_value.name, path: `/category/${slug.join('/')}` }] : []),
+    ]
 
     const shortContent = firstPage?.primary_category?.short_content
     const longContent = firstPage?.primary_category?.long_content
 
     return (
         <HydrationBoundary state={dehydrate(queryClient)}>
+            {crumbs.length > 0 && <JsonLd data={breadcrumbJsonLd(crumbs)} />}
             <Section className='relative bg-black overflow-hidden'>
                 <div
                     className="absolute inset-0 opacity-[0.04]"
@@ -80,9 +99,13 @@ export default async function ProductsLists({ params }: { params: Promise<{ slug
                 <Wrapper>
                     <div>
                         <nav className="text-xs text-stone-300 tracking-wide mb-3 flex items-center gap-1.5">
-                            <span>Inicio</span>
+                            <Link href="/" className="hover:text-white">Inicio</Link>
                             <span>/</span>
-                            <span>{firstPage?.category.title}</span>
+                            {firstPage?.attribute_value ? (
+                                <Link href={`/category/${categorySlug}`} className="hover:text-white">{firstPage?.category.title}</Link>
+                            ) : (
+                                <span>{firstPage?.category.title}</span>
+                            )}
                             {firstPage?.attribute_value && (
                                 <>
                                     <span>/</span>
@@ -92,7 +115,7 @@ export default async function ProductsLists({ params }: { params: Promise<{ slug
                         </nav>
 
                         <h1 className="font-serif text-3xl md:text-4xl text-stone-200 tracking-tight">
-                            {pageTitle}
+                            {pageH1}
                         </h1>
 
                         {firstPage && (
@@ -111,7 +134,7 @@ export default async function ProductsLists({ params }: { params: Promise<{ slug
                                 <div className="pl-5">
                                     <div
                                         className="text-sm md:text-[15px] leading-relaxed text-stone-300 font-light [&>p]:m-0"
-                                        dangerouslySetInnerHTML={{ __html: shortContent }}
+                                        dangerouslySetInnerHTML={{ __html: shortContent.replace(/<(\/?)h1\b/gi, '<$1h2') }}
                                     />
                                 </div>
                             </div>
@@ -150,7 +173,7 @@ export default async function ProductsLists({ params }: { params: Promise<{ slug
                                 {/* Prose content */}
                                 <div
                                     className="ws-prose"
-                                    dangerouslySetInnerHTML={{ __html: longContent }}
+                                    dangerouslySetInnerHTML={{ __html: longContent.replace(/<(\/?)h1\b/gi, '<$1h2') }}
                                 />
                             </div>
                         </div>

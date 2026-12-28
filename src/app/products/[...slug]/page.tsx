@@ -5,16 +5,46 @@ import { dehydrate, HydrationBoundary, QueryClient } from '@tanstack/react-query
 import { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import ProductDetailClient from './product_page'
+import JsonLd from '@/components/json_ld'
+import { breadcrumbJsonLd, clip, cleanBackendMeta, pageMetadata, stripHtml } from '@/lib/seo'
+import type { ProductDetails } from '@/types/single_product.types'
+
+/** Size or type values shown on the page, e.g. "90x90x110 cm". */
+function attributeText(p: ProductDetails): string {
+    return (p.attributes ?? [])
+        .flatMap((a) => (a.values ?? []).map((v) => v.attribute_value?.name))
+        .filter(Boolean)
+        .join(', ')
+}
+
+/** Title under 60 characters: the admin's meta title if set, else the product name + brand. */
+function productTitle(p: ProductDetails): string {
+    const admin = cleanBackendMeta(p.meta_title)
+    if (admin && admin !== p.title) return clip(admin, 60)
+    return `${clip(p.title, 49)} | Novasac`
+}
+
+/** Description under 155 characters: the admin's, else the short description, else built from the product data. */
+function productDescription(p: ProductDetails): string {
+    const admin = cleanBackendMeta(p.meta_description)
+    if (admin) return clip(admin, 155)
+    const tail = ' Pide presupuesto a Novasac Packaging, Valencia.'
+    const short = stripHtml(p.product_short_description)
+    if (short.length > 40) return clip(short, 155 - tail.length) + '.' + tail
+    const attrs = attributeText(p)
+    const base = `${p.title}${p.category ? ` · ${p.category.title}` : ''}${attrs ? ` · ${attrs}` : ''}.`
+    return clip(base, 155 - tail.length) + tail
+}
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string[] }> }): Promise<Metadata> {
     const { slug } = await params
     try {
         const res = await fetchProductDetail(slug)
         const p = res.data.product_details
-        return {
-            title: p.meta_title ?? p.title,
-            description: p.meta_description ?? undefined,
-        }
+        return pageMetadata(`/products/${slug.join('/')}`, {
+            title: productTitle(p),
+            description: productDescription(p),
+        }, p.image_larges?.[0]?.image_large ?? p.image_thumbs?.[0]?.image_thumb)
     } catch {
         return { title: 'Producto | Novasac' }
     }
@@ -35,8 +65,15 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
 
     if (!data?.success) notFound()
 
+    const p = data.data.product_details
+    const crumbs = [
+        ...(p.category ? [{ name: p.category.title, path: `/category/${p.category.slug}` }] : []),
+        { name: p.title, path: `/products/${slug.join('/')}` },
+    ]
+
     return (
         <HydrationBoundary state={dehydrate(queryClient)}>
+            <JsonLd data={breadcrumbJsonLd(crumbs)} />
             <Section>
                 <Wrapper>
                     <ProductDetailClient

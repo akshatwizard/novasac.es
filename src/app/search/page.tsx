@@ -11,8 +11,19 @@ async function fetchSearchProducts(query: string, page = 1): Promise<SearchProdu
     })
     return res.data
 }
-export default async function QueryPage({ searchParams }: { searchParams: Promise<{ q: string }> }) {
-    const { q } = await searchParams
+export default async function QueryPage({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
+    const { q = '' } = await searchParams
+    // /search with no query used to fail with a server error.
+    if (!q.trim()) {
+        return (
+            <Section>
+                <Wrapper>
+                    <h1 className="font-serif text-3xl md:text-4xl text-stone-900 tracking-tight">Buscar productos</h1>
+                    <p className="mt-2 text-sm text-stone-500">Escribe lo que buscas en el buscador de arriba, por ejemplo «big bag» o «saco de rafia».</p>
+                </Wrapper>
+            </Section>
+        )
+    }
     const queryClient = new QueryClient()
     await queryClient.prefetchInfiniteQuery({
         queryKey: ['search', q],
@@ -54,13 +65,11 @@ export default async function QueryPage({ searchParams }: { searchParams: Promis
         </HydrationBoundary>
     )
 }
-export async function generateMetadata({ searchParams }: { searchParams: Promise<{ q: string }> }): Promise<Metadata> {
-    const { q } = await searchParams
-    try {
-        const res = await axios.get("https://admin.novasac.es/api/search", { params: { query: q } })
-        const { meta } = res.data
-        return { title: meta.title, description: meta.description, keywords: meta.keywords }
-    } catch {
-        return { title: 'Búsqueda | Wooden Souvenir' }
+// Search results are never indexed (robots.txt also blocks /search).
+export async function generateMetadata({ searchParams }: { searchParams: Promise<{ q?: string }> }): Promise<Metadata> {
+    const { q = '' } = await searchParams
+    return {
+        title: q.trim() ? `Búsqueda: ${q.trim().slice(0, 40)} | Novasac` : 'Buscar | Novasac',
+        robots: { index: false, follow: true },
     }
 }

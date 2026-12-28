@@ -11,6 +11,9 @@ import { AuthProvider } from "@/context/auth_context";
 import { GoogleOAuthProvider } from '@react-oauth/google';
 import { Toaster } from "react-hot-toast";
 import Script from "next/script";
+import JsonLd from "@/components/json_ld";
+import { getHomeCategories, getMenu } from "@/lib/server_data";
+import { ORGANIZATION_JSONLD, SITE_NAME, SITE_URL, STATIC_SEO, WEBSITE_JSONLD } from "@/lib/seo";
 
 const montserrat = Montserrat({
   variable: "--font-montserrate",
@@ -24,24 +27,33 @@ const open_sans = Open_Sans({
   display: "swap",
 });
 
+// Defaults only. Each page sets its own title, description and canonical URL (see src/lib/seo.ts).
+// No canonical here: child pages would inherit it and all point at the homepage.
 export const metadata: Metadata = {
-  title: "Novasac",
-  description: "Novasac",
+  metadataBase: new URL(SITE_URL),
+  title: STATIC_SEO["/"].title,
+  description: STATIC_SEO["/"].description,
+  applicationName: SITE_NAME,
+  openGraph: { siteName: SITE_NAME, locale: "es_ES", type: "website", images: [{ url: "/images/logo/logo.jpg" }] },
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  // Fetched on the server so the menu and footer links are in the HTML (cached for an hour).
+  const [menu, homeCategories] = await Promise.all([getMenu(), getHomeCategories()]);
+
   return (
     <html lang="es">
       <body
         className={`${montserrat.variable} ${open_sans.variable} antialiased`}
       >
+        <JsonLd data={[ORGANIZATION_JSONLD, WEBSITE_JSONLD]} />
         <TopBar />
         <GoogleOAuthProvider clientId={process.env.GOOGLE_CLIENT_ID!}>
-          <Providers>
+          <Providers seed={[{ key: ["menu"], data: menu }, { key: ["home_category"], data: homeCategories }]}>
             <AuthProvider>
               <Header />
               <DesktopHeader />
