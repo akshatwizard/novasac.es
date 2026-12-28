@@ -11,6 +11,8 @@ import { AuthProvider } from "@/context/auth_context";
 import { GoogleOAuthProvider } from '@react-oauth/google';
 import { Toaster } from "react-hot-toast";
 import Script from "next/script";
+import CookieConsent from "@/components/cookie_consent";
+import { consentAndGtmScript } from "@/lib/consent";
 import JsonLd from "@/components/json_ld";
 import { getHomeCategories, getMenu } from "@/lib/server_data";
 import { ORGANIZATION_JSONLD, SITE_NAME, SITE_URL, STATIC_SEO, WEBSITE_JSONLD } from "@/lib/seo";
@@ -74,12 +76,10 @@ export default async function RootLayout({
           </Providers>
         </GoogleOAuthProvider>
         <Toaster />
-        {/* Google Tag Manager GTM-PJNNFHJW, with the gtag() helper from the client's snippet */}
+        <CookieConsent />
+        {/* Google consent mode defaults (from the visitor's stored choice), then Google Tag Manager GTM-PJNNFHJW */}
         <Script id="gtm" strategy="afterInteractive">
-          {`window.dataLayer = window.dataLayer || [];
-          function gtag(){dataLayer.push(arguments);}
-          gtag('js', new Date());
-          (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-PJNNFHJW');`}
+          {consentAndGtmScript("GTM-PJNNFHJW")}
         </Script>
         {/* <Script id="crisp" strategy="afterInteractive">
           {`window.$crisp=[];window.CRISP_WEBSITE_ID="bf4c7f16-6457-40f8-af4e-82a2961672f1";(function(){var d = document;var s = d.createElement("script");s.src="https://client.crisp.chat/l.js";s.async=1;d.getElementsByTagName("head")[0].appendChild(s)})()`}

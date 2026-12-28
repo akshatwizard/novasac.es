@@ -1,5 +1,6 @@
 "use client";
 
+import CookieSettingsLink from "./cookie_settings_link";
 import { industries } from "@/constant/industries_data";
 import { MenuItems } from "@/constant/menu";
 import { HomeCategoryData, HomeCategoryResponse } from "@/types/home_category.types";
@@ -191,6 +192,7 @@ export default function Footer() {
                         <Link href="/terms" className="mx-3">Términos y Condiciones</Link>
                         <Link href="/privacy" className="mx-3">Política de Privacidad</Link>
                         <Link href="/cookies" className="mx-3">Política de Cookies</Link>
+                        <CookieSettingsLink className="mx-3" />
                     </div>
 
                 </div>

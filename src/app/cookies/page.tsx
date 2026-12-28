@@ -1,6 +1,7 @@
 import Section from "@/components/ui/section";
 import Wrapper from "@/components/ui/wrapper";
 import Link from "next/link";
+import CookieSettingsLink from "@/components/cookie_settings_link";
 
 type CookieType = {
     name: string;
@@ -86,7 +87,7 @@ const sections = [
         id: "managing",
         title: "Gestiona tus Preferencias de Cookies",
         content:
-            "Tienes control total sobre las cookies. La mayoría de los navegadores te permiten ver, bloquear o eliminar cookies desde su configuración. También puedes usar las herramientas de exclusión que ofrecen servicios como Google y Facebook. Ten en cuenta que desactivar ciertas cookies puede reducir la funcionalidad o el rendimiento de algunas partes de este sitio web.",
+            "Puedes cambiar o retirar tu consentimiento en cualquier momento con el botón «Configuración de cookies» de esta página o del pie de página. Además, tienes control total sobre las cookies. La mayoría de los navegadores te permiten ver, bloquear o eliminar cookies desde su configuración. También puedes usar las herramientas de exclusión que ofrecen servicios como Google y Facebook. Ten en cuenta que desactivar ciertas cookies puede reducir la funcionalidad o el rendimiento de algunas partes de este sitio web.",
     },
     {
         id: "changes",
@@ -127,6 +128,7 @@ export default function CookiePolicyPage() {
                             Última actualización:{" "}
                             <span className="text-gray-300">enero de 2025</span>
                         </p>
+                        <CookieSettingsLink className="mt-2 w-fit rounded-full bg-primary-500 px-5 py-2.5 text-sm font-semibold text-white hover:bg-primary-600 hover:no-underline" />
                     </Wrapper>
                 </Section>
             </div>
