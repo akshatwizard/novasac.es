@@ -1,7 +1,7 @@
 import About from '@/components/about'
 import HomeIntro from '@/components/home_intro'
 import JsonLd from '@/components/json_ld'
-import { getFaqs } from '@/lib/server_data'
+import { HOME_FAQS } from '@/lib/site_content'
 import { faqJsonLd, staticPageMetadata } from '@/lib/seo'
 // import AdditionalDetails from '@/components/additional_details'
 import BentoGrid from '@/components/bento_grid'
@@ -21,13 +21,10 @@ import WhyChooseUs from '@/components/why_choose_us'
 
 export const metadata = staticPageMetadata('/')
 
-export default async function Home() {
-  // Server-side, so the questions and answers are in the HTML.
-  const faqs = await getFaqs()
-
+export default function Home() {
   return (
     <main className='overflow-hidden'>
-      {faqs?.length ? <JsonLd data={faqJsonLd(faqs)} /> : null}
+      <JsonLd data={faqJsonLd(HOME_FAQS)} />
       <HomeIntro />
       {/* <Products limit={6} /> */}
       {/* <ProductCategory /> */}
@@ -42,7 +39,7 @@ export default async function Home() {
       {/* <Testimonials /> */}
       {/* <Blogs /> */}
       <ContactUs />
-      <Faq initialFaqs={faqs ?? undefined} />
+      <Faq faqs={HOME_FAQS} />
       {/* <NewsLetter /> */}
     </main>
   )

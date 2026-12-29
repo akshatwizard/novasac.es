@@ -7,7 +7,8 @@ import { dehydrate, HydrationBoundary, QueryClient } from '@tanstack/react-query
 import { Metadata } from 'next'
 import Link from 'next/link'
 import JsonLd from '@/components/json_ld'
-import { breadcrumbJsonLd, CATEGORY_SEO, clip, cleanBackendMeta, pageMetadata } from '@/lib/seo'
+import { breadcrumbJsonLd, CATEGORY_SEO, clip, cleanBackendMeta, faqJsonLd, pageMetadata } from '@/lib/seo'
+import { CATEGORY_TEXT } from '@/lib/site_content'
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string[] }> }): Promise<Metadata> {
     const { slug } = await params
@@ -67,12 +68,15 @@ export default async function ProductsLists({ params }: { params: Promise<{ slug
         ...(firstPage?.attribute_value ? [{ name: firstPage.attribute_value.name, path: `/category/${slug.join('/')}` }] : []),
     ]
 
-    const shortContent = firstPage?.primary_category?.short_content
+    // Texts from the SEO plan (src/lib/site_content.ts) replace the admin's short text where they exist.
+    const planText = CATEGORY_TEXT[slug.join('/')]
+    const shortContent = planText ? `<p>${planText.intro}</p>` : firstPage?.primary_category?.short_content
     const longContent = firstPage?.primary_category?.long_content
 
     return (
         <HydrationBoundary state={dehydrate(queryClient)}>
             {crumbs.length > 0 && <JsonLd data={breadcrumbJsonLd(crumbs)} />}
+            {planText?.faqs?.length ? <JsonLd data={faqJsonLd(planText.faqs)} /> : null}
             <Section className='relative bg-black overflow-hidden'>
                 <div
                     className="absolute inset-0 opacity-[0.04]"
@@ -152,6 +156,30 @@ export default async function ProductsLists({ params }: { params: Promise<{ slug
                         initialTotalProducts={initialTotalProducts}
                         attributeValue={attribute_value!}
                     />
+
+                    {planText && (
+                        <div className="mt-16 mb-10 relative bg-stone-50 border border-stone-200 rounded-2xl px-7 py-8 md:px-12 md:py-10">
+                            <div className="ws-prose">
+                                <div dangerouslySetInnerHTML={{ __html: planText.body }} />
+                                {planText.faqs?.length ? (
+                                    <>
+                                        <h2>Preguntas frecuentes</h2>
+                                        {planText.faqs.map((f) => (
+                                            <div key={f.question}>
+                                                <h3>{f.question}</h3>
+                                                <div dangerouslySetInnerHTML={{ __html: f.answer }} />
+                                            </div>
+                                        ))}
+                                    </>
+                                ) : null}
+                                <p>
+                                    <strong>¿Necesitas un presupuesto?</strong> Llámanos al{' '}
+                                    <a href="tel:+34628188044">+34 628 188 044</a> o escríbenos desde la{' '}
+                                    <Link href="/contact">página de contacto</Link>.
+                                </p>
+                            </div>
+                        </div>
+                    )}
 
                     {longContent && (
                         <div className="mt-20 mb-10">

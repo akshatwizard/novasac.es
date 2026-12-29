@@ -6,8 +6,9 @@ import { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import ProductDetailClient from './product_page'
 import JsonLd from '@/components/json_ld'
-import { breadcrumbJsonLd, clip, cleanBackendMeta, pageMetadata, stripHtml } from '@/lib/seo'
+import { breadcrumbJsonLd, clip, cleanBackendMeta, pageMetadata, productTitleFromName, stripHtml } from '@/lib/seo'
 import type { ProductDetails } from '@/types/single_product.types'
+import { productTypeCrumb } from '@/lib/product_crumb'
 
 /** Size or type values shown on the page, e.g. "90x90x110 cm". */
 function attributeText(p: ProductDetails): string {
@@ -17,11 +18,11 @@ function attributeText(p: ProductDetails): string {
         .join(', ')
 }
 
-/** Title under 60 characters: the admin's meta title if set, else the product name + brand. */
+/** Title under 60 characters: the admin's meta title if set, else the product name shortened with its size kept. */
 function productTitle(p: ProductDetails): string {
     const admin = cleanBackendMeta(p.meta_title)
     if (admin && admin !== p.title) return clip(admin, 60)
-    return `${clip(p.title, 49)} | Novasac`
+    return productTitleFromName(p.title)
 }
 
 /** Description under 155 characters: the admin's, else the short description, else built from the product data. */
@@ -66,8 +67,10 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
     if (!data?.success) notFound()
 
     const p = data.data.product_details
+    const typeCrumb = productTypeCrumb(p, data.data.attributes_value_name?.slug ?? slug[1], data.data.attributes_value_name?.title)
     const crumbs = [
         ...(p.category ? [{ name: p.category.title, path: `/category/${p.category.slug}` }] : []),
+        ...(typeCrumb ? [typeCrumb] : []),
         { name: p.title, path: `/products/${slug.join('/')}` },
     ]
 

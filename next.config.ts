@@ -52,6 +52,9 @@ const nextConfig: NextConfig = {
       // previous website and early English addresses of this one. Each goes to its closest current page.
       // (Next.js first removes the old addresses' trailing slash, then applies these.)
       ...OLD_ADDRESSES.map(([source, destination]) => ({ source, destination, permanent: true })),
+      // There is no blog index yet (the posts are in English and hidden from search). Until the
+      // Spanish guides exist, /blog goes to the homepage; temporary, so /blog can become a real page later.
+      { source: "/blog", destination: "/", permanent: false },
     ];
   },
 };

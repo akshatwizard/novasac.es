@@ -270,6 +270,45 @@ export function clip(text: string, max: number): string {
     return (at > max * 0.6 ? cut.slice(0, at) : clean.slice(0, max)).replace(/[\s,.;:·–-]+$/, "");
 }
 
+// ---- Product titles ----
+const STOP = new Set(["de","del","con","y","e","para","tipo","la","el","los","las","a","en","sin","o","por"])
+const SIZE = /\d+(?:[.,]\d+)?\s?[x×]\s?\d+(?:[.,]\d+)?(?:\s?[x×]\s?\d+(?:[.,]\d+)?)?(?:\s?cm)?|\d+\s?-\s?\d+\s?cm/i
+function trimEnd(words: string[]) { while (words.length && STOP.has(words[words.length - 1].toLowerCase())) words.pop(); return words }
+
+/** "Head words + size" from a product name, dropping the material at the end ("PP No Laminado", …). */
+function headAndSize(n: string): string {
+    const m = n.match(SIZE)
+    if (!m || m.index === undefined) return n
+    return `${n.slice(0, m.index).trim()} ${m[0].replace(/\s?([x×])\s?/g, "$1")}`
+}
+
+/**
+ * Product title under 60 characters that keeps the size, so models that differ only by size
+ * get different titles, and never ends mid-phrase. Adds " | Novasac" when it fits.
+ */
+export function productTitleFromName(name: string): string {
+    const base = name.replace(/\s+/g, " ").trim()
+        .replace(/^Bols[oó]n Big Bag\b/i, "Big Bag")
+        .replace(/^Bols[oó]n FIBC\b/i, "FIBC")
+        .replace(/^Bols[oó]n con\b/i, "Big Bag con")
+        .replace(/\s*\([^)]*\)/g, "")
+    const shorter = base
+        .replace(/Boquilla de Llenado y Boquilla de Descarga/i, "Boquillas de Llenado y Descarga")
+        .replace(/Boquilla Superior y Boquilla de Descarga/i, "Boquillas Superior y de Descarga")
+        .replace(/Certificado ONU/i, "ONU")
+        .replace(/Deflectores Boquillas/i, "Deflectores y Boquillas")
+    const shortest = shorter.replace(/Boquillas (?:Superior y de Descarga|de Llenado y Descarga)/i, "Doble Boquilla")
+    for (const v of [base, shorter, shortest].map(headAndSize)) {
+        if (v.length <= 50) return `${v} | Novasac`
+        if (v.length <= 60) return v
+    }
+    let words = headAndSize(shortest).split(" ")
+    const size = words.length > 1 && SIZE.test(words[words.length - 1]) ? words.pop()! : ""
+    words = trimEnd(words)
+    while ([...words, size].join(" ").trim().length > 60 && words.length > 1) { words.pop(); words = trimEnd(words) }
+    return [...words, size].join(" ").trim()
+}
+
 export function stripHtml(html: string | null | undefined): string {
     return (html ?? "")
         .replace(/<[^>]*>/g, " ")

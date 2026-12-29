@@ -4,6 +4,8 @@ import { fetchCatalog } from "@/hooks/catalog";
 import { industryDetails } from "@/constant/industries_data";
 import { MenuResponse } from "@/types/menu.types";
 import { BlogData, BlogResponse } from "@/types/blog.types";
+import { fetchProductDetail } from "@/hooks/fetch_product";
+import type { ProductDetails } from "@/types/single_product.types";
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.novasac.es";
 
@@ -33,6 +35,44 @@ const STATIC_PATHS: { path: string; priority: number; changeFrequency: MetadataR
 
 type SitemapEntry = MetadataRoute.Sitemap[number];
 
+// Date the site's own page content (titles, texts, headings) last changed in code.
+// Change it whenever a deploy changes what pages say; it is every page's <lastmod> unless
+// the admin data for that page is newer.
+const CONTENT_UPDATED = new Date("2026-12-29T00:00:00Z");
+
+/** Latest change to a product in the admin: the product API only dates its attribute rows. */
+function productUpdatedAt(p: ProductDetails): Date | undefined {
+    let latest = 0;
+    for (const a of p.attributes ?? []) {
+        for (const d of [a.updated_at, ...(a.values ?? []).map((v) => v.updated_at)]) {
+            const t = d ? Date.parse(d) : NaN;
+            if (!Number.isNaN(t) && t > latest) latest = t;
+        }
+    }
+    return latest ? new Date(latest) : undefined;
+}
+
+function later(a: Date, b?: Date): Date {
+    return b && b > a ? b : a;
+}
+
+/** Adds each product's last change date, a few requests at a time. */
+async function addProductDates(entries: SitemapEntry[], slugs: string[][]): Promise<void> {
+    const BATCH = 6;
+    for (let i = 0; i < slugs.length; i += BATCH) {
+        await Promise.all(
+            slugs.slice(i, i + BATCH).map(async (slug, j) => {
+                try {
+                    const res = await fetchProductDetail(slug);
+                    entries[i + j].lastModified = later(CONTENT_UPDATED, productUpdatedAt(res.data.product_details));
+                } catch {
+                    // keep CONTENT_UPDATED
+                }
+            })
+        );
+    }
+}
+
 function abs(path: string): string {
     return `${SITE_URL}${path.startsWith("/") ? path : `/${path}`}`;
 }
@@ -42,6 +82,7 @@ async function getIndustryEntries(): Promise<SitemapEntry[]> {
     // can never drift out of sync and needs no network call.
     return industryDetails.map((industry) => ({
         url: abs(`/industries/${industry.slug}`),
+        lastModified: CONTENT_UPDATED,
         changeFrequency: "monthly",
         priority: 0.6,
     }));
@@ -81,6 +122,7 @@ async function getCategoryAndProductEntries(): Promise<SitemapEntry[]> {
         // Top-level category page.
         entries.push({
             url: abs(`/category/${category.category_slug}`),
+            lastModified: CONTENT_UPDATED,
             changeFrequency: "weekly",
             priority: 0.7,
         });
@@ -90,6 +132,7 @@ async function getCategoryAndProductEntries(): Promise<SitemapEntry[]> {
             for (const value of attribute.values ?? []) {
                 entries.push({
                     url: abs(`/category/${category.category_slug}/${value.slug}/${attribute.slug}`),
+                    lastModified: CONTENT_UPDATED,
                     changeFrequency: "weekly",
                     priority: 0.6,
                 });
@@ -117,7 +160,7 @@ async function getCategoryAndProductEntries(): Promise<SitemapEntry[]> {
                         const url = `/products/${product.slug}/${product.attributes_value_slug}`;
                         if (seen.has(url)) continue;
                         seen.add(url);
-                        productEntries.push({ url: abs(url), changeFrequency: "weekly", priority: 0.9 });
+                        productEntries.push({ url: abs(url), lastModified: CONTENT_UPDATED, changeFrequency: "weekly", priority: 0.9 });
                     }
 
                     if (!pagination.has_next_page) break;
@@ -132,13 +175,19 @@ async function getCategoryAndProductEntries(): Promise<SitemapEntry[]> {
         })
     );
 
-    entries.push(...productResults.flat());
+    const products = productResults.flat();
+    await addProductDates(products, products.map((e) => {
+        const [, , slugA, slugB] = new URL(e.url).pathname.split("/");
+        return [slugA, slugB];
+    }));
+    entries.push(...products);
     return entries;
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     const staticEntries: SitemapEntry[] = STATIC_PATHS.map(({ path, priority, changeFrequency }) => ({
         url: abs(path),
+        lastModified: CONTENT_UPDATED,
         changeFrequency,
         priority,
     }));

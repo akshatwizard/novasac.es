@@ -13,6 +13,7 @@ import {
 import { fetchProductDetail, productKeys } from "@/hooks/fetch_product";
 import { ChevronDown, FileText, Settings2, Sparkles } from "lucide-react";
 import ProductEnquiry from "@/components/product_modal";
+import { productTypeCrumb } from "@/lib/product_crumb";
 
 interface Props {
   slug: string[];
@@ -72,11 +73,13 @@ export default function ProductDetailClient({ slug, initialData }: Props) {
     };
   }, [mainApi, onSelect]);
 
+  const typeCrumb = productTypeCrumb(p, data.data.attributes_value_name?.slug ?? slug[1], data.data.attributes_value_name?.title);
   const breadcrumb = [
     { label: "Inicio", href: "/" },
     ...(p.category
       ? [{ label: p.category.title, href: `/category/${p.category.slug}` }]
       : []),
+    ...(typeCrumb ? [{ label: typeCrumb.name, href: typeCrumb.path }] : []),
     { label: p.title, href: "" },
   ];
   const currentPath = slug.join("/");

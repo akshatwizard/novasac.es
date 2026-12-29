@@ -79,9 +79,9 @@ export default function LegalInformation() {
                             {/* Registered Address */}
                             <Card icon={<IconMapPin />} title="Domicilio Social" delay={0.12}>
                                 <address className="not-italic space-y-1">
-                                    <p className="font-sans text-sm text-stone-700 font-medium">Novasac Packaging</p>
-                                    <p className="font-sans text-sm text-stone-500">C/ Pepe Alba 29, 3, 12</p>
-                                    <p className="font-sans text-sm text-stone-500">46022 Valencia, Spain</p>
+                                    <p className="font-sans text-sm text-stone-700 font-medium">Novasac Packaging S.L.U.</p>
+                                    <p className="font-sans text-sm text-stone-500">C/ Pepe Alba 29, 3-12</p>
+                                    <p className="font-sans text-sm text-stone-500">46022 Valencia, España</p>
                                 </address>
                                 <a 
                                     href="https://maps.google.com/?q=C/+Pepe+Alba+29,+46022+Valencia,+Spain"
@@ -138,7 +138,7 @@ export default function LegalInformation() {
                                 <address className="not-italic space-y-1">
                                     <p className="font-sans text-sm text-stone-700 font-medium">Parque Logístico de Valencia</p>
                                     <p className="font-sans text-sm text-stone-500">Avda. Puerto de Sagunto, 8</p>
-                                    <p className="font-sans text-sm text-stone-500">46190 – Ribarroja del Turia, Spain</p>
+                                    <p className="font-sans text-sm text-stone-500">46190 – Ribarroja del Turia, España</p>
                                 </address>
                                 <a 
                                     href="https://maps.google.com/?q=Avda.+Puerto+de+Sagunto+8,+46190+Ribarroja+del+Turia,+Spain"

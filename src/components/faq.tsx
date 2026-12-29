@@ -3,31 +3,11 @@ import Section from './ui/section'
 import Wrapper from './ui/wrapper'
 import { Heading, SubHeading } from './ui/headings'
 import { useState } from 'react';
-import { ChevronDown, HelpCircle } from "lucide-react";
-import { useQuery } from '@tanstack/react-query';
-import axios from 'axios';
-import { FAQData, FAQResponse } from '@/types/faq.types';
+import { ChevronDown } from "lucide-react";
+import type { FaqItem } from '@/lib/site_content';
 
 
-function FAQSkeleton() {
-    return (
-        <div className="border border-zinc-100 rounded-xl px-6 py-4 animate-pulse space-y-2">
-            <div className="h-4 bg-zinc-200 rounded w-3/4" />
-            <div className="h-3 bg-zinc-100 rounded w-1/2" />
-        </div>
-    );
-}
-
-function EmptyState({ message }: { message: string }) {
-    return (
-        <div className="flex flex-col items-center justify-center gap-3 py-16 text-zinc-400">
-            <HelpCircle size={40} strokeWidth={1.5} />
-            <p className="text-sm">{message}</p>
-        </div>
-    );
-}
-
-function FAQItem({ faq, isOpen, onToggle }: { faq: FAQData; isOpen: boolean; onToggle: () => void; }) {
+function FAQItem({ faq, isOpen, onToggle }: { faq: FaqItem; isOpen: boolean; onToggle: () => void; }) {
     return (
         <div className="border border-zinc-200 rounded-xl overflow-hidden">
             <button
@@ -62,19 +42,9 @@ function FAQItem({ faq, isOpen, onToggle }: { faq: FAQData; isOpen: boolean; onT
 }
 
 
-export default function Faq({ initialFaqs }: { initialFaqs?: FAQData[] }) {
+// The questions come from the SEO plan (src/lib/site_content.ts), not from the admin.
+export default function Faq({ faqs }: { faqs: FaqItem[] }) {
     const [active, setActive] = useState<number | null>(null);
-
-    const { data, isLoading, error } = useQuery<FAQData[]>({
-        queryKey: ['faq'],
-        queryFn: async () => {
-            const res = await axios.get<FAQResponse>(
-                "https://admin.novasac.es/api/home/faq"
-            );
-            return res.data.data;
-        },
-        initialData: initialFaqs,
-    });
 
     return (
         <Section id='faq'>
@@ -82,31 +52,19 @@ export default function Faq({ initialFaqs }: { initialFaqs?: FAQData[] }) {
                 <div className="w-full flex flex-col gap-2">
                     <Heading>Preguntas Frecuentes</Heading>
                     <SubHeading>
-                        Todo lo que necesitas saber sobre nuestras soluciones de embalaje.
+                        Todo lo que necesitas saber sobre nuestros big bags y sacos.
                     </SubHeading>
                 </div>
 
                 <div className="space-y-4">
-                    {isLoading ? (
-                        Array.from({ length: 5 }).map((_, i) => (
-                            <FAQSkeleton key={i} />
-                        ))
-                    ) : error ? (
-                        <EmptyState message="No se pudieron cargar las preguntas frecuentes. Inténtalo de nuevo más tarde." />
-                    ) : !data?.length ? (
-                        <EmptyState message="No hay preguntas frecuentes disponibles." />
-                    ) : (
-                        data.map((faq) => (
-                            <FAQItem
-                                key={faq.id}
-                                faq={faq}
-                                isOpen={active === faq.id}
-                                onToggle={() =>
-                                    setActive(active === faq.id ? null : faq.id)
-                                }
-                            />
-                        ))
-                    )}
+                    {faqs.map((faq, i) => (
+                        <FAQItem
+                            key={faq.question}
+                            faq={faq}
+                            isOpen={active === i}
+                            onToggle={() => setActive(active === i ? null : i)}
+                        />
+                    ))}
                 </div>
             </Wrapper>
         </Section>

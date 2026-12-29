@@ -11,7 +11,7 @@ const sections = [
             { label: "Razón Social", value: "NOVASAC PACKAGING SL." },
             { label: "Nombre Comercial", value: "NOVASAC" },
             { label: "NIF", value: "B75357491" },
-            { label: "Domicilio Social", value: "C/Pepe Alba 29, pta 12, 46022 Valencia, Spain" },
+            { label: "Domicilio Social", value: "C/ Pepe Alba 29, 3-12, 46022 Valencia, España" },
             { label: "Teléfono", value: "961 070 274" },
             { label: "Email", value: "laura.sanjuan@novasac.es" },
             { label: "Representante Autorizado", value: "Laura Sanjuan" },
