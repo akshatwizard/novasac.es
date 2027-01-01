@@ -9,3 +9,9 @@ export function productTypeCrumb(p: ProductDetails, typeSlug: string | undefined
     }
     return null
 }
+
+/** The product's own bag types (values of its "tipo-de-bolsa" attribute), e.g. ["fibc"]. */
+export function productTypeSlugs(p: ProductDetails): string[] {
+    const a = (p.attributes ?? []).find((x) => x.attribute?.slug === 'tipo-de-bolsa')
+    return (a?.values ?? []).map((v) => v.attribute_value?.slug).filter((s): s is string => Boolean(s))
+}

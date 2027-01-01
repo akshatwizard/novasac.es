@@ -10,7 +10,9 @@ export default function ProductListCard({
     product,
     attributeValue,
 }: ProductCardProps) {
-    const href = `/products/${product.slug}/${attributeValue}`;
+    // Each product's own bag type. The page-wide value is only a fallback: on a top-level category
+    // page it is the FIRST product's type, which gave every other product a wrong duplicate address.
+    const href = `/products/${product.slug}/${product.attributes_value_slug || attributeValue}`;
     const isOutOfStock = product.stock_quantity === 0;
     return (
         <Link

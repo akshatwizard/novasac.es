@@ -55,6 +55,9 @@ const nextConfig: NextConfig = {
       // There is no blog index yet (the posts are in English and hidden from search). Until the
       // Spanish guides exist, /blog goes to the homepage; temporary, so /blog can become a real page later.
       { source: "/blog", destination: "/", permanent: false },
+      // Old links from the company information page; the legal pages live at /privacy and /terms.
+      { source: "/privacy-policy", destination: "/privacy", permanent: true },
+      { source: "/terms-and-conditions", destination: "/terms", permanent: true },
     ];
   },
 };

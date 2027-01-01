@@ -36,10 +36,36 @@ const STATIC_PATHS: { path: string; priority: number; changeFrequency: MetadataR
 
 type SitemapEntry = MetadataRoute.Sitemap[number];
 
-// Date the site's own page content (titles, texts, headings) last changed in code.
-// Change it whenever a deploy changes what pages say; it is every page's <lastmod> unless
-// the admin data for that page is newer.
-const CONTENT_UPDATED = new Date("2027-01-01T00:00:00Z");
+// <lastmod> = when each page's own content (titles, texts, headings) last changed in code.
+// When a deploy changes what a page says, update its date here. Product pages also take the
+// admin's date when a product is edited there later.
+const day = (d: string) => new Date(`${d}T00:00:00Z`);
+
+// 28 Dec 2026: new titles, descriptions and headings on every page (SEO plan step 3).
+const SITE_SEO_UPDATED = day("2026-12-28");
+
+const PAGE_UPDATED: Record<string, Date> = {
+    "": day("2027-01-01"), // homepage texts and FAQ
+    "/about": day("2027-01-01"),
+    "/contact": day("2027-01-01"),
+    "/preguntas-frecuentes": day("2027-01-01"),
+    "/company-information": day("2027-01-01"), // address (29 Dec), legal links (1 Jan)
+    "/terms": day("2026-12-29"), // address
+};
+
+// Category pages keyed like CATEGORY_SEO (path after /category/).
+const CATEGORY_UPDATED: Record<string, Date> = {
+    "bolsas-grandes/fibc/tipo-de-bolsa": day("2026-12-29"),
+    "bolsas-grandes/bolsa-con-deflectores/tipo-de-bolsa": day("2026-12-29"),
+    "bolsas-grandes/bolsa-un/tipo-de-bolsa": day("2026-12-29"),
+    "bolsas-grandes/bolsa-con-asas-de-tunel/tipo-de-bolsa": day("2026-12-29"),
+    "bolsas-grandes/bolsa-tubular-circular/tipo-de-bolsa": day("2026-12-29"),
+    "bolsas-grandes/bolsa-de-boca-conica/tipo-de-bolsa": day("2027-01-01"),
+    "bolsos-pequenos": day("2026-12-29"),
+};
+
+// 29 Dec 2026: product titles and breadcrumbs.
+const PRODUCTS_UPDATED = day("2026-12-29");
 
 /** Latest change to a product in the admin: the product API only dates its attribute rows. */
 function productUpdatedAt(p: ProductDetails): Date | undefined {
@@ -65,9 +91,9 @@ async function addProductDates(entries: SitemapEntry[], slugs: string[][]): Prom
             slugs.slice(i, i + BATCH).map(async (slug, j) => {
                 try {
                     const res = await fetchProductDetail(slug);
-                    entries[i + j].lastModified = later(CONTENT_UPDATED, productUpdatedAt(res.data.product_details));
+                    entries[i + j].lastModified = later(PRODUCTS_UPDATED, productUpdatedAt(res.data.product_details));
                 } catch {
-                    // keep CONTENT_UPDATED
+                    // keep PRODUCTS_UPDATED
                 }
             })
         );
@@ -83,7 +109,7 @@ async function getIndustryEntries(): Promise<SitemapEntry[]> {
     // can never drift out of sync and needs no network call.
     return industryDetails.map((industry) => ({
         url: abs(`/industries/${industry.slug}`),
-        lastModified: CONTENT_UPDATED,
+        lastModified: SITE_SEO_UPDATED,
         changeFrequency: "monthly",
         priority: 0.6,
     }));
@@ -123,7 +149,7 @@ async function getCategoryAndProductEntries(): Promise<SitemapEntry[]> {
         // Top-level category page.
         entries.push({
             url: abs(`/category/${category.category_slug}`),
-            lastModified: CONTENT_UPDATED,
+            lastModified: CATEGORY_UPDATED[category.category_slug] ?? SITE_SEO_UPDATED,
             changeFrequency: "weekly",
             priority: 0.7,
         });
@@ -133,7 +159,7 @@ async function getCategoryAndProductEntries(): Promise<SitemapEntry[]> {
             for (const value of attribute.values ?? []) {
                 entries.push({
                     url: abs(`/category/${category.category_slug}/${value.slug}/${attribute.slug}`),
-                    lastModified: CONTENT_UPDATED,
+                    lastModified: CATEGORY_UPDATED[`${category.category_slug}/${value.slug}/${attribute.slug}`] ?? SITE_SEO_UPDATED,
                     changeFrequency: "weekly",
                     priority: 0.6,
                 });
@@ -161,7 +187,7 @@ async function getCategoryAndProductEntries(): Promise<SitemapEntry[]> {
                         const url = `/products/${product.slug}/${product.attributes_value_slug}`;
                         if (seen.has(url)) continue;
                         seen.add(url);
-                        productEntries.push({ url: abs(url), lastModified: CONTENT_UPDATED, changeFrequency: "weekly", priority: 0.9 });
+                        productEntries.push({ url: abs(url), lastModified: PRODUCTS_UPDATED, changeFrequency: "weekly", priority: 0.9 });
                     }
 
                     if (!pagination.has_next_page) break;
@@ -188,7 +214,7 @@ async function getCategoryAndProductEntries(): Promise<SitemapEntry[]> {
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     const staticEntries: SitemapEntry[] = STATIC_PATHS.map(({ path, priority, changeFrequency }) => ({
         url: abs(path),
-        lastModified: CONTENT_UPDATED,
+        lastModified: PAGE_UPDATED[path] ?? SITE_SEO_UPDATED,
         changeFrequency,
         priority,
     }));

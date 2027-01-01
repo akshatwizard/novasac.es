@@ -288,6 +288,11 @@ function headAndSize(n: string): string {
     return `${n.slice(0, m.index).trim()} ${m[0].replace(/\s?([x×])\s?/g, "$1")}`
 }
 
+/** The size in a product name, e.g. "80x130 cm" or "90x90x110"; "" if there is none. */
+export function productSize(name: string): string {
+    return name.match(SIZE)?.[0].trim() ?? ""
+}
+
 /**
  * Product title under 60 characters that keeps the size, so models that differ only by size
  * get different titles, and never ends mid-phrase. Adds " | Novasac" when it fits.
