@@ -57,6 +57,12 @@ export const STATIC_SEO: Record<string, PageSeo & { crumb: string }> = {
         description:
             "Contacta con Novasac Packaging en Valencia y pide presupuesto de big bags, FIBC y sacos. Tel. +34 628 188 044 · laura.sanjuan@novasac.es.",
     },
+    "/preguntas-frecuentes": {
+        crumb: "Preguntas frecuentes",
+        title: "Preguntas frecuentes sobre big bags y FIBC | Novasac",
+        description:
+            "Resolvemos tus dudas sobre big bags, FIBC, sacas a granel y sacos: tipos, capacidades, medidas, impresión y reciclaje. Novasac, Valencia.",
+    },
     "/company-information": {
         crumb: "Información de la empresa",
         title: "Información de la empresa | Novasac Packaging",

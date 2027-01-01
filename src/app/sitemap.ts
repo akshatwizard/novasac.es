@@ -23,6 +23,7 @@ const STATIC_PATHS: { path: string; priority: number; changeFrequency: MetadataR
     { path: "/about", priority: 0.7, changeFrequency: "monthly" },
     { path: "/company-information", priority: 0.3, changeFrequency: "yearly" },
     { path: "/contact", priority: 0.6, changeFrequency: "yearly" },
+    { path: "/preguntas-frecuentes", priority: 0.7, changeFrequency: "monthly" },
     { path: "/cookies", priority: 0.2, changeFrequency: "yearly" },
     { path: "/custom-made-bags", priority: 0.8, changeFrequency: "monthly" },
     { path: "/industries", priority: 0.7, changeFrequency: "monthly" },
@@ -38,7 +39,7 @@ type SitemapEntry = MetadataRoute.Sitemap[number];
 // Date the site's own page content (titles, texts, headings) last changed in code.
 // Change it whenever a deploy changes what pages say; it is every page's <lastmod> unless
 // the admin data for that page is newer.
-const CONTENT_UPDATED = new Date("2026-12-29T00:00:00Z");
+const CONTENT_UPDATED = new Date("2027-01-01T00:00:00Z");
 
 /** Latest change to a product in the admin: the product API only dates its attribute rows. */
 function productUpdatedAt(p: ProductDetails): Date | undefined {

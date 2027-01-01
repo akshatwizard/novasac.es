@@ -43,7 +43,7 @@ export default function Footer() {
                         <ul className="space-y-2">
                             <li><Link href="/about">Sobre Nosotros</Link></li>
                             <li><Link href="/company-information">Información de la Empresa</Link></li>
-                            <li><Link href="/#faq">Preguntas Frecuentes</Link></li>
+                            <li><Link href="/preguntas-frecuentes">Preguntas Frecuentes</Link></li>
                             <li><Link href="/custom-made-bags">Bolsas a Granel Personalizadas</Link></li>
                             <li><Link href="/contact">Contacto</Link></li>
                             {/* <li><Link href="/delivery-info">Delivery Info</Link></li> */}

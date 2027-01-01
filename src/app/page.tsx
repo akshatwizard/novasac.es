@@ -1,5 +1,6 @@
 import About from '@/components/about'
 import HomeIntro from '@/components/home_intro'
+import HomeMore from '@/components/home_more'
 import JsonLd from '@/components/json_ld'
 import { HOME_FAQS } from '@/lib/site_content'
 import { faqJsonLd, staticPageMetadata } from '@/lib/seo'
@@ -26,6 +27,7 @@ export default function Home() {
     <main className='overflow-hidden'>
       <JsonLd data={faqJsonLd(HOME_FAQS)} />
       <HomeIntro />
+      <HomeMore />
       {/* <Products limit={6} /> */}
       {/* <ProductCategory /> */}
       <BentoGrid />
@@ -39,7 +41,7 @@ export default function Home() {
       {/* <Testimonials /> */}
       {/* <Blogs /> */}
       <ContactUs />
-      <Faq faqs={HOME_FAQS} />
+      <Faq faqs={HOME_FAQS} moreHref="/preguntas-frecuentes" moreLabel="Ver todas las preguntas frecuentes" />
       {/* <NewsLetter /> */}
     </main>
   )

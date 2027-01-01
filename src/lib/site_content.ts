@@ -1,9 +1,10 @@
 /**
  * Spanish texts from Novasac's SEO plan (website texts document, 17 Dec 2026), kept in code.
  *
- * - HOME_FAQS replaces the FAQ that came from the admin (/home/faq), which still had old
- *   template answers (courier and polyethylene bags). The plan's questions on minimum order
- *   quantity and food contact are left out until Novasac confirms those details.
+ * - FAQ_PAGE_FAQS is the plan's FAQ page (/preguntas-frecuentes). The plan's questions on minimum
+ *   order quantity and food contact are left out until Novasac confirms those details.
+ * - HOME_FAQS is the plan's short homepage FAQ (3 questions), with a link to the FAQ page. Both replace
+ *   the FAQ that came from the admin (/home/faq), which had old template answers (courier bags).
  * - CATEGORY_TEXT holds the plan's texts for the bag-type pages that need no confirmation.
  *   `intro` replaces the admin's short text under the H1; `body` and `faqs` are shown after the
  *   product list, above the admin's long text, which stays as it is.
@@ -11,7 +12,7 @@
 
 export type FaqItem = { question: string; answer: string };
 
-export const HOME_FAQS: FaqItem[] = [
+export const FAQ_PAGE_FAQS: FaqItem[] = [
     {
         question: "¿Qué significa FIBC?",
         answer:
@@ -49,6 +50,24 @@ export const HOME_FAQS: FaqItem[] = [
         question: "¿Dónde está Novasac?",
         answer:
             "<p>Nuestra oficina está en C/ Pepe Alba 29, 3-12, 46022 Valencia, y el almacén en el Parque Logístico de Valencia, en Ribarroja del Turia.</p>",
+    },
+];
+
+export const HOME_FAQS: FaqItem[] = [
+    {
+        question: "¿Qué es un big bag o FIBC?",
+        answer:
+            "<p>Un big bag, FIBC (<em>Flexible Intermediate Bulk Container</em>) o saca a granel es un contenedor flexible de polipropileno tejido con asas, diseñado para almacenar y transportar materiales a granel como granulados, polvos, áridos o productos agrícolas. En Novasac ofrecemos big bags con capacidades de 500 kg a 2.000 kg.</p>",
+    },
+    {
+        question: "¿Qué tipos de bolsas de embalaje ofrece Novasac?",
+        answer:
+            '<p>Big bags FIBC con distintos sistemas de llenado y descarga, big bags con deflectores, homologados UN, de una sola asa, con asas tipo túnel, tubulares y de boca cónica; sacos de PP tejido y de malla leno; bolsas para amianto; bolsas de jardín y residuos; y bolsas con contenido reciclado. <a href="/category/bolsas-grandes">Ver los big bags</a>.</p>',
+    },
+    {
+        question: "¿Puedo pedir big bags con impresión personalizada con el logotipo de mi empresa?",
+        answer:
+            '<p>Sí. Los big bags se pueden personalizar con impresión en las cuatro caras, y fabricamos big bags a medida según tus dimensiones, colores y necesidades. <a href="/custom-made-bags">Big bags a medida</a>.</p>',
     },
 ];
 
@@ -152,6 +171,19 @@ export const CATEGORY_TEXT: Record<string, CategoryText> = {
 <li>Sin costuras laterales.</li>
 <li>Llenado por la boquilla superior.</li>
 </ul>`,
+    },
+    "bolsas-grandes/bolsa-de-boca-conica/tipo-de-bolsa": {
+        intro:
+            "Los big bags de boca cónica tienen la parte superior en forma de cono, lo que facilita el llenado y ayuda a cerrar la bolsa.",
+        body: `
+<p><strong>Modelo disponible:</strong> big bag de boca cónica con boquilla de descarga, 90 × 90 × 110 cm, PP estabilizado contra los rayos UV.</p>
+<h2>Ventajas</h2>
+<ul>
+<li>Llenado fácil por la abertura cónica.</li>
+<li>Descarga por la boquilla inferior.</li>
+<li>Tejido estabilizado contra los rayos UV.</li>
+</ul>
+<p>Si necesitas otras medidas, consulta nuestros <a href="/custom-made-bags">big bags a medida</a>.</p>`,
     },
     "bolsos-pequenos": {
         intro:

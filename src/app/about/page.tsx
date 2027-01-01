@@ -5,6 +5,7 @@ import Wrapper from "@/components/ui/wrapper";
 import { BadgeCheck, Layers, LucideIcon, Settings2, ShieldCheck, Wallet } from "lucide-react";
 import { motion, Variants } from "motion/react";
 import Image from "next/image";
+import Link from "next/link";
 
 
 const teamMembers: TeamMember[] = [
@@ -111,24 +112,25 @@ export default function AboutUs() {
                                 </motion.p>
 
                                 <motion.h1
-                                    className="font-mono text-5xl md:text-7xl font-light leading-[1.05] text-stone-900 mb-8"
+                                    className="font-mono text-4xl md:text-5xl font-light leading-[1.1] text-stone-900 mb-8"
                                     initial={{ opacity: 0, y: 24 }}
                                     animate={{ opacity: 1, y: 0 }}
                                     transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1], delay: 0.1 }}
                                 >
-                                    Embalaje<br />
-                                    <strong className="text-primary-600">Flexible,</strong><br />
-                                    Construido con<br />Legado
+                                    Sobre Novasac Packaging:{' '}
+                                    <strong className="text-primary-600">especialistas en big bags y sacos</strong>{' '}
+                                    en Valencia
                                 </motion.h1>
 
                                 <motion.p
-                                    className="font-normal text-stone-500 leading-relaxed max-w-sm"
+                                    className="font-normal text-stone-500 leading-relaxed max-w-md"
                                     initial={{ opacity: 0, y: 16 }}
                                     animate={{ opacity: 1, y: 0 }}
                                     transition={{ duration: 0.6, ease: "easeOut", delay: 0.25 }}
                                 >
-                                    De las raíces familiares a la innovación moderna: ofrecemos
-                                    soluciones de embalaje fiables y personalizadas para industrias de todo el mundo.
+                                    Novasac Packaging S.L.U. es una empresa valenciana dedicada a la distribución de
+                                    big bags (FIBC, sacas a granel) y sacos de polipropileno tejido para la industria, la
+                                    agricultura, la construcción, el reciclaje y la logística.
                                 </motion.p>
                             </div>
                         </div>
@@ -351,6 +353,11 @@ export default function AboutUs() {
                                     entender los requisitos de cada cliente y ofrecer soluciones
                                     prácticas, duraderas y rentables.
                                 </p>
+                                <p className="md:text-base text-sm font-normal text-stone-500 leading-relaxed mb-8">
+                                    Suministramos big bags FIBC estándar y especiales, sacos de PP tejido y de malla
+                                    leno, bolsas para amianto, bolsas de jardín y residuos, y bolsas con contenido
+                                    reciclado. También fabricamos big bags a medida impresos con el logotipo del cliente.
+                                </p>
 
                                 <div className="flex flex-wrap gap-2 mb-10">
                                     {industries.map((ind) => (
@@ -413,6 +420,32 @@ export default function AboutUs() {
                             {teamMembers.slice(1).map((member, i) => (
                                 <TeamCard key={member.name} member={member} index={i + 1} />
                             ))}
+                        </div>
+                    </div>
+                </Wrapper>
+            </Section>
+
+            {/* ── SEO plan texts: sustainability and location ── */}
+            <Section>
+                <Wrapper>
+                    <div className="grid gap-6 md:grid-cols-2">
+                        <div className="rounded-2xl border border-stone-200 bg-white p-7">
+                            <h2 className="font-mono text-2xl md:text-3xl font-light text-stone-900 mb-4">Sostenibilidad</h2>
+                            <p className="md:text-base text-sm text-stone-500 leading-relaxed">
+                                Ofrecemos <Link href="/recycled-bags" className="text-primary-600 hover:underline">bolsas con contenido reciclado</Link>,
+                                con trazabilidad certificada por AENOR según la norma UNE-EN 15343, y una{' '}
+                                <Link href="/novasac-recycling" className="text-primary-600 hover:underline">iniciativa de recogida y reciclaje</Link>{' '}
+                                de big bags FIBC usados.
+                            </p>
+                        </div>
+                        <div className="rounded-2xl border border-stone-200 bg-white p-7">
+                            <h2 className="font-mono text-2xl md:text-3xl font-light text-stone-900 mb-4">Dónde estamos</h2>
+                            <p className="md:text-base text-sm text-stone-500 leading-relaxed">
+                                <strong className="text-stone-700">Oficina:</strong> C/ Pepe Alba 29, 3-12, 46022 Valencia.
+                                <br />
+                                <strong className="text-stone-700">Almacén:</strong> Parque Logístico de Valencia, Avda. Puerto de
+                                Sagunto 8, 46190 Ribarroja del Turia.
+                            </p>
                         </div>
                     </div>
                 </Wrapper>

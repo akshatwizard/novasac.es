@@ -2,7 +2,9 @@
 import Section from './ui/section'
 import Wrapper from './ui/wrapper'
 import { Heading, SubHeading } from './ui/headings'
-import { useState } from 'react';
+import { ReactNode, useState } from 'react';
+import Link from 'next/link';
+import { ArrowRight } from 'lucide-react';
 import { ChevronDown } from "lucide-react";
 import type { FaqItem } from '@/lib/site_content';
 
@@ -42,18 +44,34 @@ function FAQItem({ faq, isOpen, onToggle }: { faq: FaqItem; isOpen: boolean; onT
 }
 
 
+type FaqProps = {
+    faqs: FaqItem[];
+    /** On /preguntas-frecuentes the heading is the page H1. */
+    asPage?: boolean;
+    title?: string;
+    intro?: ReactNode;
+    /** Shown under the list, e.g. the homepage's link to the full FAQ page. */
+    moreHref?: string;
+    moreLabel?: string;
+};
+
 // The questions come from the SEO plan (src/lib/site_content.ts), not from the admin.
-export default function Faq({ faqs }: { faqs: FaqItem[] }) {
+export default function Faq({
+    faqs,
+    asPage = false,
+    title = 'Preguntas Frecuentes',
+    intro = 'Todo lo que necesitas saber sobre nuestros big bags y sacos.',
+    moreHref,
+    moreLabel,
+}: FaqProps) {
     const [active, setActive] = useState<number | null>(null);
 
     return (
         <Section id='faq'>
             <Wrapper>
                 <div className="w-full flex flex-col gap-2">
-                    <Heading>Preguntas Frecuentes</Heading>
-                    <SubHeading>
-                        Todo lo que necesitas saber sobre nuestros big bags y sacos.
-                    </SubHeading>
+                    <Heading as={asPage ? 'h1' : 'h2'}>{title}</Heading>
+                    <SubHeading>{intro}</SubHeading>
                 </div>
 
                 <div className="space-y-4">
@@ -66,6 +84,15 @@ export default function Faq({ faqs }: { faqs: FaqItem[] }) {
                         />
                     ))}
                 </div>
+
+                {moreHref && (
+                    <Link
+                        href={moreHref}
+                        className="mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-primary-600 hover:underline"
+                    >
+                        {moreLabel} <ArrowRight size={15} />
+                    </Link>
+                )}
             </Wrapper>
         </Section>
     );
